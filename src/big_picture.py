@@ -15,6 +15,7 @@ CSS = """
 .bp .opt{fill:#fff;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
 .bp .plat{fill:#F1F6FD;stroke:var(--azure);stroke-width:2.5}
 .bp .bar{fill:#fff;stroke:var(--line);stroke-width:1.2}
+.bp .link{stroke:#9AA6B8;stroke-width:1.5;stroke-dasharray:4 3;fill:none}
 .bp .arrow{stroke:var(--muted);stroke-width:1.8;fill:none;marker-end:url(#ah)}
 .bp .step{fill:var(--azure)}
 .bp .stepn{fill:#fff;font:700 12px var(--sans);text-anchor:middle}
@@ -33,6 +34,7 @@ CSS = """
 .chain .n.ms{border:1.6px solid var(--azure);background:#F1F6FD}
 .chain .n.you{border:1.6px dashed var(--accent);background:var(--accent-soft)}
 .chain .n.ext{border:1.6px dotted var(--muted);background:#fff}
+.chain .n.chk{border:1.6px solid #C98A00;background:#FFF7E0}.chain .n.chk .who{color:#8A5A00}
 .chain .ar{align-self:center;font:700 20px var(--mono);color:var(--muted)}
 .chain .who{display:block;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
 .chain .n.ms .who{color:var(--azure)}.chain .n.you .who{color:var(--accent)}.chain .n.ext .who{color:var(--muted)}
@@ -43,7 +45,7 @@ CSS = """
 .key{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
 .key span{display:inline-flex;gap:6px;align-items:center}
 .key i{display:inline-block;width:26px;height:16px;border-radius:5px}
-.key .k1{border:1.6px solid var(--azure);background:#F1F6FD}.key .k2{border:1.6px dashed var(--accent);background:var(--accent-soft)}.key .k3{border:1.6px dotted var(--muted);background:#fff}
+.key .k1{border:1.6px solid var(--azure);background:#F1F6FD}.key .k2{border:1.6px dashed var(--accent);background:var(--accent-soft)}.key .k4{border:1.6px solid #C98A00;background:#FFF7E0}.key .k3{border:1.6px dotted var(--muted);background:#fff}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .legend ol,.legend ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14.5px}
 .dot{display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;font:700 11px/18px var(--sans);margin-right:4px;vertical-align:middle}
@@ -287,6 +289,146 @@ def svg():
 </svg></div>'''
 
 
+# ---------- small SVG helpers, one idea per picture ----------
+def _wrap(h, inner, label):
+    return ('<div class="bp-wrap"><svg class="bp" viewBox="0 0 980 %d" role="img" aria-label="%s">'
+            '<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">'
+            '<path d="M0,0 L10,5 L0,10 z" fill="#56627A"/></marker></defs>%s</svg></div>') % (h, label, inner)
+
+
+def _box(x, y, w, h, cls, title, lines):
+    out = f'<rect class="{cls}" x="{x}" y="{y}" width="{w}" height="{h}" rx="10"/><text class="t" x="{x+14}" y="{y+26}">{title}</text>'
+    for i, ln in enumerate(lines):
+        out += f'<text x="{x+14}" y="{y+50+i*20}">{ln}</text>'
+    return out
+
+
+def _arrow(x1, y1, x2, y2):
+    return f'<line class="arrow" x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}"/>'
+
+
+def _badge(cx, cy, kind, txt):
+    fill, tx = {"step": ("step", "stepn"), "g": ("g", "gn"), "m": ("m", "mn")}[kind]
+    return f'<circle class="{fill}" cx="{cx}" cy="{cy}" r="12"/><text class="{tx}" x="{cx}" y="{cy+4}">{txt}</text>'
+
+
+def path_svg(mode):
+    inner = ('<rect class="box" x="20" y="115" width="170" height="100" rx="10"/>'
+             '<text class="t c" x="105" y="148">User or client app</text>'
+             '<text class="c" x="105" y="170">Web, Teams, Copilot,</text><text class="c" x="105" y="188">or your own API</text>'
+             '<text class="s c" x="105" y="206">Signed in with Entra ID</text>'
+             '<rect class="plat" x="230" y="15" width="730" height="290" rx="14"/>'
+             '<text class="t" x="250" y="42">Foundry project (a managed platform)</text>')
+    inner += _box(260, 62, 250, 220, "agent", "Foundry Agent Service",
+                  ["Loads the agent", "Keeps the conversation", "Decides what to do next", "Calls the model and tools", "Builds the answer"])
+    inner += _box(650, 62, 290, 100, "box", "Model deployment", ["Thinks and writes text", "Hosted by Foundry Models"])
+    inner += _box(650, 186, 290, 100, "box", "Tools and knowledge", ["Search, functions, MCP servers", "Reads your data"])
+    inner += _arrow(190, 150, 260, 150) + _arrow(260, 185, 190, 185)
+    inner += _arrow(510, 95, 650, 95) + _arrow(650, 135, 510, 135)
+    inner += _arrow(510, 215, 650, 215) + _arrow(650, 258, 510, 258)
+    if mode == "steps":
+        inner += _badge(225, 150, "step", "1") + _badge(580, 95, "step", "2") + _badge(580, 215, "step", "3") + _badge(225, 185, "step", "4")
+    else:
+        inner += (_badge(225, 150, "g", "G1") + _badge(225, 185, "g", "G4") + _badge(580, 215, "g", "G2") + _badge(580, 258, "g", "G3")
+                  + _badge(580, 95, "m", "M1") + _badge(580, 135, "m", "M2"))
+    return _wrap(320, inner, "One agent request through the Foundry Agent Service")
+
+
+def hub_svg():
+    def side(x, y, title, ln):
+        return _box(x, y, 270, 76, "box", title, [ln])
+    inner = ""
+    left = [(30, 20, "Identity and roles", "Entra ID, managed identity, RBAC"),
+            (30, 126, "Private networking", "Private endpoints, virtual networks"),
+            (30, 232, "Quotas and deployment types", "Limits, data location, cost")]
+    right = [(680, 20, "Guardrails", "Safety checks on input, tools, output"),
+             (680, 126, "Tracing and monitoring", "Application Insights, dashboards"),
+             (680, 232, "Evaluations", "Score quality, red-team before release")]
+    for x, y, t, l in left:
+        inner += f'<line class="link" x1="300" y1="{y+38}" x2="370" y2="160"/>' + side(x, y, t, l)
+    for x, y, t, l in right:
+        inner += f'<line class="link" x1="680" y1="{y+38}" x2="610" y2="160"/>' + side(x, y, t, l)
+    inner += '<line class="link" x1="490" y1="215" x2="490" y2="250"/>'
+    inner += _box(370, 110, 240, 100, "agent", "Foundry Agent Service", ["Runs your agent"])
+    inner += _box(370, 250, 240, 76, "bar", "Your data and tools", ["AI Search, Storage, Cosmos DB"])
+    return _wrap(345, inner, "What Foundry provides around the agent")
+
+
+def pictures():
+    key = '<div class="key"><span><i class="k1"></i>Microsoft runs it</span><span><i class="k2"></i>You run it</span><span><i class="k3"></i>Another provider</span><span><i class="k4"></i>A safety check</span></div>'
+    gw_a = chain(
+        n2("you", YOU, "Agent", "A Foundry agent, or agent code you run."),
+        n2("you", YOU, "AI gateway", "Limits, routing and failover, safety policy, logs."),
+        n2("ext", "Foundry or another provider", "Models and tools", "Model deployments and MCP servers."))
+    gw_b = chain(
+        n2("you", YOU, "App with no agent", "Calls a model directly."),
+        n2("you", YOU, "AI gateway", "The same shared policies."),
+        n2("ext", "Foundry or another provider", "Model", "The backend."))
+    w = chain(
+        n2("you", YOU, "Agent or app", "Sends the prompt."),
+        n2("chk", "Safety check W", "AI gateway safety policy", "API Management: the llm-content-safety policy. It checks the prompt, and can check the answer too."),
+        n2("ext", "Foundry or another provider", "Model", "Never sees a blocked request. API Management returns a 403 error."))
+    e = chain(
+        n2("you", YOU, "Hosted agent code", "Runs in its sandbox and opens connections."),
+        n2("chk", "Safety check E", "Egress control, in the guardrail", "Decides where the agent may connect."),
+        n2("ext", "Outside the sandbox", "Other services and the internet", "Only the places you allow."))
+    c = chain(
+        n2("you", YOU, "Your app or agent code", "Calls a safety service before it calls the model."),
+        n2("ms", MS, "Azure AI Content Safety API", "Scans a prompt and up to five documents for attacks."),
+        n2("chk", "Safety check C", "Your code decides", "Block, or continue to the model."),
+        n2("ext", "Foundry or another provider", "Model", "Called only if your check passes."))
+    return f"""<section class="plain" id="pictures">
+<h2>Pictures, one idea at a time</h2>
+<p>Each picture below shows <b>one idea</b>. Read them in order.</p>
+{key}
+
+<h3>Picture 1: the path of one request</h3>
+{path_svg("steps")}
+<div class="box"><ol>
+<li>The user or app calls the project endpoint, signed in with Microsoft Entra ID. The request does not go through an AI gateway first.</li>
+<li>The Agent Service calls the model to decide what to do.</li>
+<li>If the agent needs data or an action, it calls a tool. The tool reads your Azure resources.</li>
+<li>The agent builds the answer and returns it to the user.</li>
+</ol></div>
+
+<h3>Picture 2: what Foundry provides around the agent</h3>
+{hub_svg()}
+<p class="note">These are separate controls, each with its own settings. A guardrail checks content. Roles decide who may call. Quotas limit use. None of them replaces the others.</p>
+
+<h3>Picture 3: where an AI gateway sits (it is optional)</h3>
+{gw_a}
+<p class="note">With an agent, the gateway sits between the agent and the models and tools it calls.</p>
+{gw_b}
+<p class="note">With no agent, the gateway sits between the app and the model. In both cases the user's request does not pass through the gateway to reach the agent.</p>
+
+<h3>Picture 4: where Foundry's own guardrail checks</h3>
+{path_svg("guard")}
+<div class="legend">
+<div class="box"><h4>The guardrail on the agent</h4><ul>
+<li><span class="dot a">G1</span><b>User input.</b> The prompt coming in.</li>
+<li><span class="dot a">G2</span><b>Tool call (preview).</b> What the agent is about to send to a tool.</li>
+<li><span class="dot a">G3</span><b>Tool response (preview).</b> What the tool sends back.</li>
+<li><span class="dot a">G4</span><b>Output.</b> The final answer.</li>
+</ul></div>
+<div class="box"><h4>The guardrail on the model deployment</h4><ul>
+<li><span class="dot m">M1</span><b>Input.</b> What goes into the model.</li>
+<li><span class="dot m">M2</span><b>Output.</b> What comes out.</li>
+</ul>
+<p class="note">When an agent has its own guardrail, it replaces the model deployment's for that agent's traffic. G2 and G3 work only for tools that support moderation.</p></div>
+</div>
+
+<h3>Pictures 5, 6 and 7: other places a safety check can sit</h3>
+<p><b>Picture 5. W: a safety policy in the AI gateway.</b></p>
+{w}
+<p><b>Picture 6. E: network egress control on a hosted agent.</b></p>
+{e}
+<p><b>Picture 7. C: a check in your own code.</b></p>
+{c}
+<p class="note">All of these can be used together. The table below says how to set up each one.</p>
+</section>
+"""
+
+
 def body():
     legend = '''<div class="legend">
 <div class="box"><h4>What happens, in order</h4><ol>
@@ -334,15 +476,9 @@ def body():
 </tbody></table></div>
 </section>
 
-{choices()}
+{pictures()}
 
-<section class="plain">
-<h2>One agent request, end to end</h2>
-<p>This picture shows one typical setup: a Foundry agent calling a Foundry model, with the optional gateway on the model and tool calls. Blue numbers show the path of one request. The coloured letters mark <b>every place a safety check can sit</b>. Dashed boxes are optional. The table under the picture says how to set up each one.</p>
-<div class="frame"><b>Where the AI gateway sits.</b> It sits between the agent and the models and tools the agent calls. It is not the first stop for the user's request. A gateway can also be placed in front of an app that calls models directly, without an agent.</div>
-{svg()}
-{legend}
-</section>
+{choices()}
 
 
 <section class="plain">
