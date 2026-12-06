@@ -1,0 +1,294 @@
+"""The big picture: one agent request end to end, where guardrails and gateways fit.
+Facts checked on Microsoft Learn, 6 Dec 2026 (Foundry overview, Agent Service overview, guardrails overview,
+AI gateway in API Management, Azure AI Gateway in Foundry, bring your own model to Agent Service)."""
+from d1_plain import node, flow
+
+CSS = """
+.bp-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:8px}
+.bp-wrap svg{min-width:960px;width:100%;height:auto;display:block}
+.bp text{font:500 13px var(--sans);fill:var(--ink)}
+.bp .t{font:700 14px var(--display)}
+.bp .s{font:500 12px var(--sans);fill:var(--muted)}
+.bp .i{font-style:italic;fill:var(--muted)}
+.bp .box{fill:#fff;stroke:var(--azure);stroke-width:1.6}
+.bp .agent{fill:#fff;stroke:var(--accent);stroke-width:2}
+.bp .opt{fill:#fff;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
+.bp .plat{fill:#F1F6FD;stroke:var(--azure);stroke-width:2.5}
+.bp .bar{fill:#fff;stroke:var(--line);stroke-width:1.2}
+.bp .arrow{stroke:var(--muted);stroke-width:1.8;fill:none;marker-end:url(#ah)}
+.bp .step{fill:var(--azure)}
+.bp .stepn{fill:#fff;font:700 12px var(--sans);text-anchor:middle}
+.bp .g{fill:#F2A900;stroke:#8A5A00;stroke-width:1.2}
+.bp .gn{fill:#1a1100;font:700 11px var(--sans);text-anchor:middle}
+.bp .c{text-anchor:middle}
+.bp .m{fill:#6B3FB5;stroke:#3F2478;stroke-width:1.2}
+.bp .w{fill:#0D776D;stroke:#08463F;stroke-width:1.2}
+.bp .k{fill:#35435B;stroke:#18202E;stroke-width:1.2}
+.bp .e{fill:#1F7A3A;stroke:#0F4A22;stroke-width:1.2}
+.bp .mn{fill:#fff;font:700 11px var(--sans);text-anchor:middle}
+.legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.legend ol,.legend ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14.5px}
+.dot{display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;font:700 11px/18px var(--sans);margin-right:4px;vertical-align:middle}
+.dot.b{background:var(--azure);color:#fff}.dot.a{background:#F2A900;color:#1a1100}.dot.m{background:#6B3FB5;color:#fff}.dot.w{background:#0D776D;color:#fff}.dot.k{background:#35435B;color:#fff}.dot.e{background:#1F7A3A;color:#fff}
+"""
+
+
+def svg():
+    return '''<div class="bp-wrap"><svg class="bp" viewBox="0 0 1100 690" role="img" aria-label="End-to-end picture of one agent request through an optional AI gateway and the Foundry platform">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56627A"/></marker></defs>
+
+<!-- client -->
+<rect class="box" x="20" y="250" width="170" height="110" rx="10"/>
+<text class="t c" x="105" y="282">User or client app</text>
+<text class="c" x="105" y="304">Web, Teams, Copilot,</text>
+<text class="c" x="105" y="322">or your own API</text>
+<text class="s c" x="105" y="346">Signed in with Entra ID</text>
+
+<!-- optional gateway -->
+<rect class="opt" x="230" y="190" width="170" height="250" rx="10"/>
+<text class="t c" x="315" y="218">AI gateway</text>
+<text class="s i c" x="315" y="236">optional</text>
+<text class="c" x="315" y="262">Checks who is calling</text>
+<text class="c" x="315" y="282">Limits tokens per team</text>
+<text class="c" x="315" y="324">Routes and fails over</text>
+<text class="c" x="315" y="368">Safety policy</text>
+<text class="c" x="315" y="388">Logs every call</text>
+<text class="s c" x="315" y="414">Azure AI Gateway or</text>
+<text class="s c" x="315" y="430">API Management</text>
+
+<!-- Foundry platform -->
+<rect class="plat" x="430" y="30" width="650" height="640" rx="14"/>
+<text class="t" x="450" y="58">Microsoft Foundry resource (a managed platform)</text>
+<text class="s" x="450" y="76">Microsoft runs the servers. You configure what runs on them.</text>
+
+<rect class="box" x="450" y="92" width="610" height="400" rx="12"/>
+<text class="t" x="466" y="116">Project: the endpoint your app calls</text>
+
+<!-- agent service -->
+<rect class="agent" x="470" y="135" width="230" height="335" rx="10"/>
+<text class="t" x="485" y="160">Foundry Agent Service</text>
+<text class="s" x="485" y="182">The agent holds:</text>
+<text x="485" y="204">• instructions</text>
+<text x="485" y="224">• a model to think with</text>
+<text x="485" y="244">• tools it may call</text>
+<text class="s" x="485" y="276">The service also:</text>
+<text x="485" y="298">• keeps the conversation</text>
+<text x="485" y="318">• stores memory (preview)</text>
+<text x="485" y="338">• scales and traces runs</text>
+<text class="s" x="485" y="370">Two ways to build:</text>
+<text x="485" y="392">Prompt agent: Foundry</text>
+<text x="485" y="410">runs it for you</text>
+<text x="485" y="432">Hosted agent: you</text>
+<text x="485" y="450">package your own code</text>
+
+<!-- model -->
+<rect class="box" x="830" y="135" width="220" height="150" rx="10"/>
+<text class="t" x="845" y="160">Model deployment</text>
+<text x="845" y="184">Hosted by Foundry Models</text>
+<text x="845" y="204">Type sets data location</text>
+<text x="845" y="222">and how you pay</text>
+<text x="845" y="246">Quota limits tokens a minute</text>
+<text x="845" y="266">Guardrail: default or yours</text>
+
+<!-- tools -->
+<rect class="box" x="830" y="315" width="220" height="150" rx="10"/>
+<text class="t" x="845" y="340">Tools and knowledge</text>
+<text x="845" y="364">Foundry IQ, AI Search</text>
+<text x="845" y="384">Azure Functions, OpenAPI</text>
+<text x="845" y="404">MCP servers</text>
+<text x="845" y="424">File search, code interpreter</text>
+<text class="s" x="845" y="450">Reached with a managed identity</text>
+
+<!-- optional gateway on outbound calls -->
+<rect class="opt" x="752" y="140" width="26" height="325" rx="8"/>
+<text class="s i c" transform="translate(770 302) rotate(-90)">optional gateway for model and tool calls</text>
+
+<!-- arrows -->
+<line class="arrow" x1="190" y1="300" x2="470" y2="300"/>
+<line class="arrow" x1="470" y1="345" x2="190" y2="345"/>
+<line class="arrow" x1="700" y1="190" x2="830" y2="190"/>
+<line class="arrow" x1="830" y1="228" x2="700" y2="228"/>
+<line class="arrow" x1="700" y1="380" x2="830" y2="380"/>
+<line class="arrow" x1="830" y1="425" x2="700" y2="425"/>
+<line class="arrow" x1="940" y1="465" x2="940" y2="504"/>
+
+<!-- data and bars -->
+<rect class="bar" x="450" y="504" width="610" height="34" rx="8"/>
+<text x="466" y="526">Your Azure resources the tools read: AI Search, Storage, Cosmos DB, Key Vault</text>
+<rect class="bar" x="450" y="548" width="610" height="34" rx="8"/>
+<text x="480" y="570">Security: Entra ID roles, managed identity, private endpoints, Azure Policy</text>
+<rect class="bar" x="450" y="592" width="610" height="34" rx="8"/>
+<text x="480" y="614">Observability: tracing to Application Insights, evaluations, red teaming</text>
+
+<!-- step badges -->
+<circle class="step" cx="210" cy="300" r="11"/><text class="stepn" x="210" y="304">1</text>
+<circle class="step" cx="315" cy="190" r="11"/><text class="stepn" x="315" y="194">2</text>
+<circle class="step" cx="470" cy="135" r="11"/><text class="stepn" x="470" y="139">3</text>
+<circle class="step" cx="830" cy="135" r="11"/><text class="stepn" x="830" y="139">4</text>
+<circle class="step" cx="830" cy="315" r="11"/><text class="stepn" x="830" y="319">5</text>
+<circle class="step" cx="415" cy="345" r="11"/><text class="stepn" x="415" y="349">6</text>
+<circle class="step" cx="462" cy="609" r="11"/><text class="stepn" x="462" y="613">7</text>
+
+<!-- guardrail badges -->
+<circle class="g" cx="458" cy="300" r="11"/><text class="gn" x="458" y="304">G1</text>
+<circle class="g" cx="458" cy="345" r="11"/><text class="gn" x="458" y="349">G4</text>
+<circle class="g" cx="718" cy="380" r="11"/><text class="gn" x="718" y="384">G2</text>
+<circle class="g" cx="718" cy="425" r="11"/><text class="gn" x="718" y="429">G3</text>
+
+<!-- other guardrail places -->
+<circle class="w" cx="385" cy="190" r="11"/><text class="mn" x="385" y="194">W</text>
+<circle class="k" cx="190" cy="250" r="11"/><text class="mn" x="190" y="254">C</text>
+<circle class="k" cx="700" cy="135" r="11"/><text class="mn" x="700" y="139">C</text>
+<circle class="m" cx="718" cy="190" r="11"/><text class="mn" x="718" y="194">M1</text>
+<circle class="m" cx="718" cy="228" r="11"/><text class="mn" x="718" y="232">M2</text>
+<circle class="e" cx="585" cy="470" r="11"/><text class="mn" x="585" y="474">E</text>
+</svg></div>'''
+
+
+def body():
+    legend = '''<div class="legend">
+<div class="box"><h4>What happens, in order</h4><ol>
+<li>The user or app sends a request, signed in with Microsoft Entra ID.</li>
+<li><b>Optional:</b> an AI gateway checks the caller, applies limits and policies, and logs the call.</li>
+<li>The request reaches the project endpoint and the <b>Agent Service</b>, which loads the agent and its conversation.</li>
+<li>The agent calls the <b>model deployment</b> to decide what to do.</li>
+<li>If the agent needs data or an action, it calls a <b>tool</b>. The tool reads your Azure resources.</li>
+<li>The final answer goes back to the user.</li>
+<li>Every step is recorded as a trace, and evaluations can score a sample of runs.</li>
+</ol></div>
+<div class="box"><h4>Every place a safety check can sit</h4><ul>
+<li><span class="dot a">G</span><b>G1 to G4: Foundry guardrail on the agent.</b> Checks user input, tool call, tool response and output.</li>
+<li><span class="dot m">M</span><b>M1, M2: Foundry guardrail on the model deployment.</b> Checks what goes into the model and what comes out.</li>
+<li><span class="dot w">W</span><b>W: gateway safety policy.</b> Runs before the request reaches the model.</li>
+<li><span class="dot e">E</span><b>E: network egress control.</b> Limits where a hosted agent may connect.</li>
+<li><span class="dot k">C</span><b>C: your own code.</b> In your app, or in a hosted agent.</li>
+</ul>
+<p class="note">G2 and G3 exist only for agents, and only for tools that support moderation. When an agent has its own guardrail, it replaces the model deployment's for that agent's traffic.</p></div>
+</div>'''
+
+    direct = flow(
+        node("App", "Calls the project endpoint with an Entra token."),
+        node("Foundry project and Agent Service", "Runs the agent. Foundry's own guardrail, quotas, roles and tracing apply.", "check"),
+        node("Model deployment and tools", "Called by the agent inside Foundry."),
+    )
+    governed = flow(
+        node("Apps and teams", "Many callers, one front door."),
+        node("AI gateway", "Shared policies: limits, routing, safety, logging.", "check"),
+        node("Models and tools", "Foundry deployments, other providers, MCP servers."),
+    )
+
+    return f'''<div class="eyebrow"><b>Big picture</b>One agent request, end to end</div>
+<h1>The <span>big picture</span></h1>
+<p class="lede">What Foundry is, where a guardrail sits, and where an AI gateway fits. <em>Read the picture first, then the answers below it.</em></p>
+
+<section class="plain">
+<h2>Quick answers</h2>
+<div class="tbl"><table><thead><tr><th>Your question</th><th>Short answer</th></tr></thead><tbody>
+<tr><td><b>What is a Foundry guardrail?</b></td><td>A named group of safety checks that Foundry runs on a model or an agent. Each check says what risk to look for, where to look, and what to do when it is found. Azure provides the detectors. You choose and assign them.</td></tr>
+<tr><td><b>Is Foundry a gateway, or a platform that hosts models?</b></td><td>A platform. Foundry hosts model deployments, runs agents, and includes built-in controls. It is not primarily a gateway. It can also connect to a gateway.</td></tr>
+<tr><td><b>Do you always go through an AI gateway?</b></td><td><b>No.</b> Microsoft says Foundry's own controls are enough for many single-team workloads, and a gateway adds something to run and depend on. Add one when many apps, teams or providers need shared control.</td></tr>
+<tr><td><b>Where can guardrails sit?</b></td><td>Five places: on the agent (four checkpoints), on the model deployment, in an AI gateway, as network egress controls on hosted agents, and in your own code. They can all be used together.</td></tr>
+<tr><td><b>Which gateways exist in Azure?</b></td><td>Azure AI Gateway (a newer, separate resource type) and Azure API Management with its AI gateway features. Foundry can also connect to a supported non-Azure gateway.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="plain">
+<h2>One agent request, end to end</h2>
+<p>Blue numbers show the path of one request. The coloured letters mark <b>every place a safety check can sit</b>. Dashed boxes are optional. The table under the picture says how to set up each one.</p>
+{svg()}
+{legend}
+</section>
+
+
+<section class="plain">
+<h2>Where each guardrail sits, and how you set it up</h2>
+<div class="tbl"><table><thead><tr><th>Marker</th><th>Where it sits</th><th>What it checks</th><th>How you set it up</th><th>Can it block?</th></tr></thead><tbody>
+<tr><td><span class="dot a">G1</span></td><td>Agent guardrail, <b>user input</b></td><td>The prompt reaching the agent</td><td>Foundry portal: Build, then Guardrails, then Create guardrail. Add controls, then assign it to the agent. Or use guided set-up (preview), which asks questions about the agent. Or the REST API, where a guardrail is called an RAI policy.</td><td>Yes. Agents support annotate and block.</td></tr>
+<tr><td><span class="dot a">G2</span></td><td>Same guardrail, <b>tool call</b> (preview)</td><td>The action and data the agent is about to send to a tool</td><td>Pick Tool call as the intervention point in the same guardrail. Works only for tools that support moderation.</td><td>Yes</td></tr>
+<tr><td><span class="dot a">G3</span></td><td>Same guardrail, <b>tool response</b> (preview)</td><td>What the tool returns, for example a hidden instruction inside a document</td><td>Pick Tool response as the intervention point. Same tool limits as G2.</td><td>Yes</td></tr>
+<tr><td><span class="dot a">G4</span></td><td>Same guardrail, <b>output</b></td><td>The final answer</td><td>Pick Output as the intervention point.</td><td>Yes</td></tr>
+<tr><td><span class="dot m">M1 M2</span></td><td>Guardrail on the <b>model deployment</b>, input and output</td><td>Prompts sent to the model and the answers it returns</td><td>Assign a guardrail to the deployment in the portal, or set <span class="k">raiPolicyName</span> on the deployment through the REST API. The default, Microsoft.DefaultV2, is already assigned until you change it.</td><td>Yes. Annotate, or annotate and block. Blocked input returns an error. Blocked output can return a filtered answer.</td></tr>
+<tr><td><span class="dot w">W</span></td><td><b>AI gateway</b> safety policy</td><td>Prompts, and optionally the answers</td><td>API Management: add the <span class="k">llm-content-safety</span> policy in the policy XML, with category thresholds, blocklists and prompt-attack checks. Azure AI Gateway: add a policy in its own portal.</td><td>Yes. API Management returns a 403 error.</td></tr>
+<tr><td><span class="dot e">E</span></td><td><b>Network egress controls</b> on hosted agents</td><td>The outbound connections the agent makes</td><td>Configured in the same guardrail (RAI policy). Most egress controls are generally available. Transform rules are still preview.</td><td>Limits where the agent can connect</td></tr>
+<tr><td><span class="dot k">C</span></td><td><b>Your own code</b></td><td>Anything you write: business rules, or calls to the Azure AI Content Safety API, which can scan a prompt and up to five documents for attacks</td><td>You write it, host it, and keep it updated.</td><td>Only if you code it to</td></tr>
+</tbody></table></div>
+<div class="box"><h4>How the layers combine</h4><ul>
+<li>They stack. A request can pass the gateway policy, the agent's guardrail, the model's guardrail and your code.</li>
+<li>For one agent, the agent's own guardrail <b>fully replaces</b> the model deployment's. If the agent has none, it inherits the model's.</li>
+<li>A guardrail has three settings you choose: which <b>risks</b> to look for, <b>where</b> to look, and the <b>action</b>. For harm categories you also choose how strict to be. The default blocks medium and high severity.</li>
+<li>If the model is reached through a gateway as a connected model, Foundry guardrails are not supported for it, so use W or C.</li>
+</ul></div>
+</section>
+
+<section class="plain">
+<h2>What a Foundry guardrail is</h2>
+<p>A <b>guardrail</b> is a named collection of <b>controls</b>. A control defines three things: the risk to detect, the <b>intervention points</b> where to look for it, and the action to take. Foundry assigns one to every model deployment by default (<span class="k">Microsoft.DefaultV2</span>), and you can create your own and assign it to a model or an agent.</p>
+<div class="tbl"><table><thead><tr><th>Part</th><th>Example</th></tr></thead><tbody>
+<tr><td>Risk</td><td>Hate, violence, sexual content, self-harm, protected material, prompt attacks</td></tr>
+<tr><td>Where to look</td><td>User input, tool call, tool response, output</td></tr>
+<tr><td>Action</td><td>Annotate (label it), or annotate and block</td></tr>
+</tbody></table></div>
+<p>The detectors are classification models from Azure AI Content Safety. You write no detector code. A guardrail does <b>not</b> replace roles, quotas or network rules. It only checks content.</p>
+</section>
+
+<section class="plain">
+<h2>Is Foundry a gateway or a platform?</h2>
+<p>Foundry is a <b>managed platform</b>. It hosts the models you deploy, runs the Agent Service, and gives you one place for roles, networking, tracing, evaluations and guardrails. A gateway is a different thing: a control point that sits <b>in front of</b> models and tools and applies shared rules to many callers.</p>
+<div class="tbl"><table><thead><tr><th></th><th>Foundry</th><th>An AI gateway</th></tr></thead><tbody>
+<tr><td><b>Hosts models</b></td><td>Yes. Model deployments run in Foundry.</td><td>No. It forwards calls to models hosted elsewhere, including Foundry.</td></tr>
+<tr><td><b>Runs agents</b></td><td>Yes, through Agent Service.</td><td>No. It does not run your agent.</td></tr>
+<tr><td><b>Built-in controls</b></td><td>Roles, quotas, guardrails, tracing, evaluations, cost visibility</td><td>Token limits per team, routing and failover, shared safety policy, logging across many apps</td></tr>
+<tr><td><b>Scope</b></td><td>One Foundry resource and its projects</td><td>Many apps, teams, models and providers</td></tr>
+<tr><td><b>Required?</b></td><td>It is the platform you build on.</td><td>No. It is optional.</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="plain">
+<h2>Do you always go through a gateway?</h2>
+{direct}
+<p class="note">Path A: no gateway. The app calls Foundry directly.</p>
+{governed}
+<p class="note">Path B: a gateway as the shared front door. A gateway enforces its policies only for traffic that goes through its endpoint. A call straight to the backend model bypasses it.</p>
+<div class="tbl"><table><thead><tr><th>Add a gateway when…</th><th>You can skip it when…</th></tr></thead><tbody>
+<tr><td>Several apps or teams share models and need separate limits and keys</td><td>One team runs one workload</td></tr>
+<tr><td>You use models from several providers or subscriptions and want one endpoint</td><td>Foundry's guardrails, quotas and tracing meet your needs</td></tr>
+<tr><td>Tools and MCP servers must be governed in one place</td><td>You do not want one more service to run and keep available</td></tr>
+<tr><td>You need failover and load balancing across model backends</td><td>Global Standard deployments already give you capacity</td></tr>
+</tbody></table></div>
+</section>
+
+<section class="plain">
+<h2>The AI gateways in Azure</h2>
+<div class="tbl"><table><thead><tr><th>Option</th><th>What it is</th><th>Use it for</th></tr></thead><tbody>
+<tr><td><b>Azure AI Gateway</b></td><td>A newer resource type with its own portal and CLI (<span class="k">az aigateway</span>). It publishes approved models under stable names (aliases) and routes tools through MCP endpoints. Integration inside the Foundry portal is rolling out gradually.</td><td>A platform team giving apps and agents governed access to models and tools. Microsoft calls it the main path for its latest AI gateway features.</td></tr>
+<tr><td><b>Azure API Management (AI gateway features)</b></td><td>The long-standing API management service, with AI policies: token limits and metrics, response caching, load balancing and circuit breakers, a content safety policy, and MCP and agent-to-agent APIs.</td><td>Teams that already use API Management, or need full API management with AI endpoints. Existing setups keep working.</td></tr>
+<tr><td><b>A non-Azure or self-hosted gateway</b></td><td>A supported gateway you connect to Foundry as a connected model (bring your own model).</td><td>Models you keep behind your own infrastructure.</td></tr>
+</tbody></table></div>
+<p class="note">Microsoft describes Azure AI Gateway and API Management as complementary. You can use both. They are not the same resource.</p>
+<div class="box"><h4>Not a gateway</h4><ul>
+<li><b>Model router</b> picks which model answers each prompt inside Foundry. It does not apply organisation-wide policy to many callers.</li>
+<li><b>A Foundry guardrail</b> checks content. It does not manage who may call or how much.</li>
+</ul></div>
+</section>
+
+<section class="plain">
+<h2>An important catch: models behind a gateway</h2>
+<p>An agent can use a <b>connected model</b>: a model reached through a gateway instead of a deployment inside Foundry. Microsoft's limitations list for connected models says several Foundry features are <b>not supported</b> with them, including <b>Foundry guardrails</b>, Foundry IQ knowledge bases, agent memory and agent optimisation. Some tools, such as Grounding with Bing Search, are also not supported.</p>
+<div class="box trapbox"><h4>What this means</h4><ul>
+<li>If an agent's model sits behind a gateway, you cannot rely on Foundry guardrails for it. Apply safety at the gateway or in your own code.</li>
+<li>For a model deployed inside Foundry, the Foundry guardrail applies as described above.</li>
+</ul></div>
+</section>
+
+<section class="plain">
+<h2>What this means for AI-103</h2>
+<ul>
+<li>The exam tests the <b>Foundry side</b>: resources and projects, deployment types, Agent Service, guardrails, evaluation, roles and networking.</li>
+<li>Gateways are background knowledge. Your services map marks API Management as not tested, but you should be able to say what a gateway is for and that it is optional.</li>
+<li>If a question says the agent's model is behind a gateway, remember that Foundry guardrails do not apply to it.</li>
+</ul>
+</section>
+
+<section class="plain sources">
+<p class="note">Sources, checked 6 Dec 2026: <a href="https://learn.microsoft.com/azure/foundry/what-is-foundry" target="_blank" rel="noopener">What is Microsoft Foundry</a> · <a href="https://learn.microsoft.com/azure/foundry/agents/overview" target="_blank" rel="noopener">Agents in Foundry</a> · <a href="https://learn.microsoft.com/azure/foundry/guardrails/guardrails-overview" target="_blank" rel="noopener">Guardrails overview</a> · <a href="https://learn.microsoft.com/azure/foundry/configuration/enable-ai-api-management-gateway-portal" target="_blank" rel="noopener">Configure Azure AI Gateway in Foundry</a> · <a href="https://learn.microsoft.com/azure/ai-gateway/compare-api-management-service" target="_blank" rel="noopener">AI Gateway and API Management</a> · <a href="https://learn.microsoft.com/azure/api-management/genai-gateway-capabilities" target="_blank" rel="noopener">AI gateway in API Management</a> · <a href="https://learn.microsoft.com/azure/foundry/agents/how-to/ai-gateway" target="_blank" rel="noopener">Bring your own model to Agent Service</a></p>
+</section>'''
