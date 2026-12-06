@@ -26,10 +26,158 @@ CSS = """
 .bp .k{fill:#35435B;stroke:#18202E;stroke-width:1.2}
 .bp .e{fill:#1F7A3A;stroke:#0F4A22;stroke-width:1.2}
 .bp .mn{fill:#fff;font:700 11px var(--sans);text-anchor:middle}
+
+.chain{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.chain .n{flex:1 1 170px;min-width:0;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.4}
+.chain .n b{display:block;margin-bottom:2px}
+.chain .n.ms{border:1.6px solid var(--azure);background:#F1F6FD}
+.chain .n.you{border:1.6px dashed var(--accent);background:var(--accent-soft)}
+.chain .n.ext{border:1.6px dotted var(--muted);background:#fff}
+.chain .ar{align-self:center;font:700 20px var(--mono);color:var(--muted)}
+.chain .who{display:block;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:3px}
+.chain .n.ms .who{color:var(--azure)}.chain .n.you .who{color:var(--accent)}.chain .n.ext .who{color:var(--muted)}
+.path{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:14px 16px;display:grid;gap:10px}
+.path h3{margin:0}
+.path .pw{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;font-size:14.5px}
+.path .pw p{margin:0;max-width:none}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:14px}
+.key span{display:inline-flex;gap:6px;align-items:center}
+.key i{display:inline-block;width:26px;height:16px;border-radius:5px}
+.key .k1{border:1.6px solid var(--azure);background:#F1F6FD}.key .k2{border:1.6px dashed var(--accent);background:var(--accent-soft)}.key .k3{border:1.6px dotted var(--muted);background:#fff}
 .legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
 .legend ol,.legend ul{margin:0;padding-left:20px;display:grid;gap:5px;font-size:14.5px}
 .dot{display:inline-block;width:18px;height:18px;border-radius:50%;text-align:center;font:700 11px/18px var(--sans);margin-right:4px;vertical-align:middle}
 .dot.b{background:var(--azure);color:#fff}.dot.a{background:#F2A900;color:#1a1100}.dot.m{background:#6B3FB5;color:#fff}.dot.w{background:#0D776D;color:#fff}.dot.k{background:#35435B;color:#fff}.dot.e{background:#1F7A3A;color:#fff}
+"""
+
+
+def n2(kind, who, title, body):
+    return f'<div class="n {kind}"><span class="who">{who}</span><b>{title}</b>{body}</div>'
+
+
+def chain(*nodes):
+    out = []
+    for i, nd in enumerate(nodes):
+        if i:
+            out.append('<div class="ar" aria-hidden="true">→</div>')
+        out.append(nd)
+    return '<div class="chain">' + "".join(out) + '</div>'
+
+
+def path(title, nodes, pick, watch):
+    return (f'<div class="path"><h3>{title}</h3>{chain(*nodes)}'
+            f'<div class="pw"><p><b>Pick it when:</b> {pick}</p><p><b>Watch out:</b> {watch}</p></div></div>')
+
+
+MS, YOU, EXT = "Microsoft runs this", "You run this", "Someone else runs this"
+
+
+def choices():
+    key = '<div class="key"><span><i class="k1"></i>Microsoft runs it for you</span><span><i class="k2"></i>You run it</span><span><i class="k3"></i>Another provider, or a place you pick</span></div>'
+    c1 = "".join([
+        path("1A · Prompt agent: Foundry runs the agent for you", [
+            n2("you", YOU, "Your app", "Calls the agent's endpoint, signed in with Entra ID."),
+            n2("ms", MS, "Foundry Agent Service", "Holds the agent (instructions, a model, tools). Runs it, scales it, keeps conversations, versions and traces."),
+            n2("ms", MS, "Model and tools", "Called by the agent inside Foundry."),
+        ], "You want the fastest start and the agent needs no custom orchestration code. You configure it in the portal, with an SDK, REST or azd.",
+           "You can only use instructions and the supported tools. Cost is per model call plus tool use. No container or compute to manage."),
+        path("1B · Hosted agent: your code, Foundry runs the machine", [
+            n2("you", YOU, "Your app", "Calls the agent's dedicated endpoint."),
+            n2("ms", MS, "Endpoint, identity and scaling", "Each hosted agent gets its own endpoint and its own Entra identity. Foundry starts a separate sandbox for each session."),
+            n2("you", YOU, "Your agent code in a container", "You write it in Python or C# and push the image to Azure Container Registry. Foundry runs it."),
+            n2("ms", MS, "Models, toolbox tools, your Azure services", "Reached with the agent's identity."),
+        ], "You need your own framework (such as Microsoft Agent Framework or LangGraph), custom protocols, control of CPU and memory, or state kept between turns.",
+           "You maintain the code, packaging and dependencies. You are billed for the CPU and memory you allocate to each active session, plus model and tool use."),
+        path("1C · Your own agent code, running elsewhere", [
+            n2("you", YOU, "Your agent code on your compute", "For example Azure Container Apps, AKS, App Service, another cloud or on-premises. You run scaling, security and tracing."),
+            n2("ms", MS, "Foundry project endpoint", "You call the Responses API directly. No saved agent resource."),
+            n2("ms", MS, "Foundry models and tools", "Used by your code."),
+        ], "You already have an agent app or framework and only want Foundry's models and tools.",
+           "Features that need a saved prompt agent, such as the Copilot harness and prompt-agent optimisation, are not available. You own everything around the call."),
+    ])
+    c2 = "".join([
+        path("2A · Direct to Foundry (no gateway)", [
+            n2("you", YOU, "Agent or app", "Signs in with Entra ID or a managed identity."),
+            n2("ms", MS, "Foundry project endpoint", "One endpoint for every deployment type, with the same authentication."),
+            n2("ms", MS, "Model deployment", "Foundry's guardrail, quota and tracing apply."),
+        ], "One team runs one workload and Foundry's own controls are enough.",
+           "Nothing shared across teams. Each app manages its own limits and keys."),
+        path("2B · Through an AI gateway", [
+            n2("you", YOU, "Agent code or app", "Calls the gateway's endpoint instead of the model's."),
+            n2("you", YOU, "AI gateway", "Azure AI Gateway or API Management. Applies limits, routing and failover, safety policy and logging."),
+            n2("ext", "Foundry or another provider", "Model backend", "A Foundry deployment, another provider, or a model you host."),
+        ], "Many apps or teams share models and need separate limits, one endpoint across providers, failover, or central logs.",
+           "The gateway only controls traffic that goes through it. A call straight to the backend bypasses it. It is one more service to run and keep available."),
+        path("2C · A Foundry prompt agent using a connected model behind a gateway", [
+            n2("ms", MS, "Foundry prompt agent", "Model is set as connection-name/model-name."),
+            n2("you", YOU, "AI gateway", "Reached through a connection you create in the project."),
+            n2("ext", "You or another provider", "Model backend", "Bring your own model."),
+        ], "You want Foundry's agent features but must keep the model behind your own gateway.",
+           "Works with prompt agents only. Not supported with connected models: Foundry guardrails, Foundry IQ knowledge bases, agent memory, agent optimisation. Some tools, such as Grounding with Bing Search, are also not supported. You are responsible for safety on that model."),
+    ])
+    c3 = "".join([
+        path("3A · Serverless API deployment (the preferred option)", [
+            n2("ms", MS, "Microsoft-hosted endpoint", "You never see the servers. You pick a deployment type: Global, Data Zone or Standard, plus Provisioned or Batch."),
+            n2("ms", MS, "Foundry Models", "Models sold by Azure, such as Azure OpenAI models and Anthropic, Mistral, Cohere and Meta models."),
+        ], "Almost always. It has the most features: the deployment types, built-in guardrails, keyless sign-in and private networking.",
+           "You pay per token, or for reserved capacity with provisioned throughput. The type decides where data is processed."),
+        path("3B · Managed compute (open-source and custom models)", [
+            n2("ms", MS, "Dedicated GPU capacity", "Foundry sizes it, provisions the GPUs and patches the runtime. You own no virtual machines."),
+            n2("ms", MS, "Open-source, partner or custom model", "Served on the same project endpoint as other deployments."),
+        ], "You need an open-source or custom-weight model that is not offered as serverless.",
+           "Billed per hour per GPU while it runs. Quota is counted in GPUs and is separate from Azure VM quota. Processing is Global or Data Zone. Built-in content filtering is not available, so add your own safety checks."),
+        path("3C · Foundry Local on Azure Local (preview)", [
+            n2("ms", "Microsoft runs this", "Deploy from the Foundry portal", "You pick eligible models and deploy them to your clusters."),
+            n2("you", YOU, "Your Azure Local clusters", "Azure Arc-enabled Kubernetes clusters that you own and operate. The model runs here."),
+        ], "The model must run on infrastructure you own.",
+           "You operate the hardware and pay for it. Data is processed in your environment. It is a preview feature."),
+        path("3D · A model hosted somewhere else, reached through a gateway", [
+            n2("you", YOU, "Gateway and connection", "Connected into Foundry as a connected model."),
+            n2("ext", "You or another provider", "Model endpoint", "Hosted outside Foundry."),
+        ], "The model already lives elsewhere and must stay there.",
+           "Same limits as 2C. You manage data handling and safety for that model."),
+    ])
+    recipes = [
+        ("R1 · Simplest", "1A Prompt agent", "2A Direct", "3A Serverless", "Start here. Least to run."),
+        ("R2 · Custom orchestration", "1B Hosted agent", "2A Direct", "3A Serverless", "Your framework, Foundry runs the compute. Use a Provisioned type for steady heavy traffic."),
+        ("R3 · App you already run", "1C Your code elsewhere", "2A Direct", "3A Serverless", "Use Foundry only for models and tools."),
+        ("R4 · Shared by many teams", "1A or 1B", "2B Gateway", "3A Serverless and other providers", "Central limits, routing and logs. Apps must call the gateway endpoint."),
+        ("R5 · Open-source model", "1A, 1B or 1C", "2A Direct", "3B Managed compute", "No built-in content filtering. Add Content Safety calls in code or at a gateway."),
+        ("R6 · Model on your own hardware", "1A or 1C", "2C Connected model", "3C or 3D", "Fewest Foundry features. You own safety and data handling."),
+    ]
+    rows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td><td>{e}</td></tr>" for a, b, c, d, e in recipes)
+    table = ('<div class="tbl"><table><thead><tr><th>Recipe</th><th>1 · Where the agent runs</th><th>2 · How it reaches the model</th>'
+             '<th>3 · Where the model runs</th><th>Why choose it</th></tr></thead><tbody>' + rows + '</tbody></table></div>')
+    return f"""<section class="plain" id="choices">
+<h2>Three separate choices, and the combinations that make sense</h2>
+<p>There is no single way to build and run an agent. There are <b>three separate choices</b>. Each has a few options, and you can combine them. Learn one choice at a time.</p>
+<div class="tbl"><table><thead><tr><th>Choice</th><th>The question it answers</th><th>Options</th></tr></thead><tbody>
+<tr><td><b>1</b></td><td>Where does the agent's code run, and who runs it?</td><td>1A prompt agent · 1B hosted agent · 1C your own code elsewhere</td></tr>
+<tr><td><b>2</b></td><td>How does the agent or app reach the model?</td><td>2A direct · 2B through an AI gateway · 2C a connected model behind a gateway</td></tr>
+<tr><td><b>3</b></td><td>Where does the model run, and who runs the machine?</td><td>3A serverless · 3B managed compute · 3C Azure Local · 3D hosted elsewhere</td></tr>
+</tbody></table></div>
+{key}
+<h2 style="font-size:1.35rem">Choice 1: where the agent runs</h2>
+{c1}
+<p class="note">A voice-based prompt agent works like 1A for real-time speech: Foundry runs the voice orchestration and you connect through Voice Live.</p>
+<h2 style="font-size:1.35rem">Choice 2: how the agent or app reaches the model</h2>
+{c2}
+<h2 style="font-size:1.35rem">Choice 3: where the model runs</h2>
+{c3}
+<p class="note">You can also skip deployment while experimenting. Instant access (preview) calls supported models by name with no deployment.</p>
+<h2 style="font-size:1.35rem">Who runs the machine, in one table</h2>
+<div class="tbl"><table><thead><tr><th>Option</th><th>Who runs the servers</th><th>What you manage</th><th>How you pay</th></tr></thead><tbody>
+<tr><td>1A Prompt agent</td><td>Microsoft</td><td>The agent's configuration</td><td>Model calls and tool use</td></tr>
+<tr><td>1B Hosted agent</td><td>Microsoft runs a sandbox per session</td><td>Your code, container image and dependencies</td><td>Allocated CPU and memory per active session, plus model and tool use</td></tr>
+<tr><td>1C Code elsewhere</td><td>You</td><td>Everything around the Foundry call</td><td>Your compute, plus Foundry model use</td></tr>
+<tr><td>3A Serverless model</td><td>Microsoft</td><td>The deployment type and quota</td><td>Per token, or reserved capacity</td></tr>
+<tr><td>3B Managed compute</td><td>Microsoft, on GPUs dedicated to you</td><td>The model choice and scaling</td><td>Per hour per GPU</td></tr>
+<tr><td>3C Azure Local</td><td>You</td><td>The clusters and hardware</td><td>Your own infrastructure costs</td></tr>
+</tbody></table></div>
+<h2 style="font-size:1.35rem">Combinations that make sense</h2>
+{table}
+<p class="note">Facts checked on Microsoft Learn on 6 December 2026: <a href="https://learn.microsoft.com/azure/foundry/agents/overview" target="_blank" rel="noopener">Agents in Foundry</a>, <a href="https://learn.microsoft.com/azure/foundry/agents/concepts/hosted-agents" target="_blank" rel="noopener">Hosted agents</a>, <a href="https://learn.microsoft.com/azure/foundry/agents/concepts/prompt-agents" target="_blank" rel="noopener">Prompt agents</a>, <a href="https://learn.microsoft.com/azure/foundry/concepts/deployments-overview" target="_blank" rel="noopener">Deployment overview</a>, <a href="https://learn.microsoft.com/azure/foundry/concepts/managed-compute-overview" target="_blank" rel="noopener">Managed compute</a>, <a href="https://learn.microsoft.com/azure/foundry/agents/how-to/ai-gateway" target="_blank" rel="noopener">Bring your own model</a>.</p>
+</section>
 """
 
 
@@ -180,14 +328,17 @@ def body():
 <tr><td><b>What is a Foundry guardrail?</b></td><td>A named group of safety checks that Foundry runs on a model or an agent. Each check says what risk to look for, where to look, and what to do when it is found. Azure provides the detectors. You choose and assign them.</td></tr>
 <tr><td><b>Is Foundry a gateway, or a platform that hosts models?</b></td><td>A platform. Foundry hosts model deployments, runs agents, and includes built-in controls. It is not primarily a gateway. It can also connect to a gateway.</td></tr>
 <tr><td><b>Do you always go through an AI gateway?</b></td><td><b>No.</b> Microsoft says Foundry's own controls are enough for many single-team workloads, and a gateway adds something to run and depend on. Add one when many apps, teams or providers need shared control.</td></tr>
+<tr><td><b>Is there one way to build and run agents?</b></td><td>No. There are three separate choices: where the agent runs, how it reaches the model, and where the model runs. Each has a few options and they combine. See the section below.</td></tr>
 <tr><td><b>Where can guardrails sit?</b></td><td>Five places: on the agent (four checkpoints), on the model deployment, in an AI gateway, as network egress controls on hosted agents, and in your own code. They can all be used together.</td></tr>
 <tr><td><b>Which gateways exist in Azure?</b></td><td>Azure AI Gateway (a newer, separate resource type) and Azure API Management with its AI gateway features. Foundry can also connect to a supported non-Azure gateway.</td></tr>
 </tbody></table></div>
 </section>
 
+{choices()}
+
 <section class="plain">
 <h2>One agent request, end to end</h2>
-<p>Blue numbers show the path of one request. The coloured letters mark <b>every place a safety check can sit</b>. Dashed boxes are optional. The table under the picture says how to set up each one.</p>
+<p>This picture shows one typical setup: a Foundry agent calling a Foundry model, with the optional gateway on the model and tool calls. Blue numbers show the path of one request. The coloured letters mark <b>every place a safety check can sit</b>. Dashed boxes are optional. The table under the picture says how to set up each one.</p>
 <div class="frame"><b>Where the AI gateway sits.</b> It sits between the agent and the models and tools the agent calls. It is not the first stop for the user's request. A gateway can also be placed in front of an app that calls models directly, without an agent.</div>
 {svg()}
 {legend}
