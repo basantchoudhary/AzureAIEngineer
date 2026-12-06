@@ -5,6 +5,15 @@ sys.path.insert(0, HERE)
 from d12 import LESSONS as L12
 from d345 import LESSONS345
 import d1_plain, d2_plain, d3_plain, d4_plain, d5_plain, memory_lookup
+import importlib
+def extra_html(names):
+    out = []
+    for n in names:
+        try:
+            out.append(importlib.import_module(n).html())
+        except ModuleNotFoundError:
+            pass
+    return "\n".join(out)
 PLAIN = {1: d1_plain, 2: d2_plain, 3: d3_plain, 4: d4_plain, 5: d5_plain}
 import bank_d1, bank_d2, lessons_d1, lessons_d2, mock1, mock2, dom3, dom4, dom5, model_guide, tco_page
 
@@ -92,6 +101,11 @@ def lessons_html(d):
 <p class="note">Source: {src}</p></div></details>''')
     return "\n".join(out)
 
+def d1_more():
+    body = extra_html(["d1_plain_a", "d1_plain_b", "d1_plain_c"])
+    if not body: return ""
+    return '<div class="eyebrow"><b>More Domain 1</b>Setup, security, Content Safety settings and monitoring</div>\n' + body
+
 def build():
     ok = validate(bank_d1.BANK)
     os.makedirs(os.path.join(ROOT, "D1-Plan-Manage"), exist_ok=True)
@@ -108,6 +122,7 @@ def build():
 <div class="tiles"><a class="tile" href="practice.html"><span class="lv">Practice</span><b>D1 practice bank →</b><p>{len(bank_d1.BANK["items"])} items, all formats, practice or timed exam mode.</p></a>
 <a class="tile" href="../Labs/week-01-keyless-call.html"><span class="lv">Lab</span><b>Week 1 lab →</b><p>Keyless call to a Foundry model, with a break-it exercise.</p></a></div>
 {d1_plain.html()}
+{d1_more()}
 <h2>Condensed revision notes</h2>
 <p class="note">Short notes for the last days before the exam. Read the plain lessons above first.</p>
 {cards_html(lessons_d1, "d1")}
@@ -241,7 +256,7 @@ def build_dom(mod, folder, n, w, full, h1, lede):
 <h1>{h1}</h1>
 <p class="lede">{lede}</p>
 <div class="tiles"><a class="tile" href="practice.html"><span class="lv">Practice</span><b>D{n} practice bank →</b><p>{k} items, all formats, practice or timed exam mode.</p></a></div>
-{PLAIN[n].html()}
+{PLAIN[n].html()}{extra_html(["d5_plain_extra"]) if n == 5 else ""}
 <h2>Condensed revision notes</h2>
 <p class="note">Short notes for the last days before the exam. Read the plain lessons above first.</p>
 {cards_html(mod, f"d{n}")}'''))
