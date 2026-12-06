@@ -15,6 +15,7 @@ CSS = """
 .bp .opt{fill:#fff;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:6 4}
 .bp .plat{fill:#F1F6FD;stroke:var(--azure);stroke-width:2.5}
 .bp .bar{fill:#fff;stroke:var(--line);stroke-width:1.2}
+.bp .ext{fill:#fff;stroke:#56627A;stroke-width:1.5;stroke-dasharray:2 3}
 .bp .link{stroke:#9AA6B8;stroke-width:1.5;stroke-dasharray:4 3;fill:none}
 .bp .arrow{stroke:var(--muted);stroke-width:1.8;fill:none;marker-end:url(#ah)}
 .bp .step{fill:var(--azure)}
@@ -429,7 +430,321 @@ def pictures():
 """
 
 
+def _label(x, y, txt, anchor="start"):
+    return f'<text class="s" x="{x}" y="{y}" text-anchor="{anchor}">{txt}</text>'
+
+
+def fnol_svg():
+    i = '<rect class="browser box" x="20" y="105" width="150" height="100" rx="10"/>'
+    i += ('<text class="t" x="34" y="132">Policyholder</text><text x="34" y="152">or claims handler</text>'
+          '<text class="s" x="34" y="176">Browser, signs in</text><text class="s" x="34" y="192">with Entra ID</text>')
+    i += '<rect class="plat" x="200" y="22" width="765" height="498" rx="14"/><text class="t" x="220" y="48">Azure subscription</text>'
+    i += '<rect class="opt" x="225" y="58" width="335" height="322" rx="10"/><text class="s i" x="240" y="76">Container Apps environment</text>'
+    i += _box(240, 88, 305, 130, "agent", "Agent app (a Container App)",
+              ["Chat page and handler desk", "agent_harness with Pydantic AI", "Rules first, model only if needed", "Checks placed by evaluators.yaml"])
+    i += _box(240, 262, 305, 96, "box", "Claims system (a Container App)", ["Our own MCP server", "Checks the caller's token every call"])
+    i += _box(595, 88, 190, 150, "box", "API Management", ["The AI gateway", "Model allow-list", "Rate limit, token metrics", "Safety checks in and out"])
+    i += _box(805, 88, 145, 70, "box", "Content Safety", ["Free tier (F0)"])
+    i += _box(805, 170, 145, 84, "ext", "Groq model", ["gpt-oss-120b", "Outside Azure"])
+    i += _box(595, 262, 355, 96, "box", "Azure PostgreSQL", ["claims_agent: state and DBOS waits", "claims_fnol: the claims. One login per app."])
+    # arrows
+    i += _arrow(170, 150, 240, 150)
+    i += _arrow(545, 150, 595, 150)
+    i += _arrow(785, 118, 805, 118) + _arrow(785, 208, 805, 208)
+    i += _arrow(392, 218, 392, 262) + _label(402, 245, "MCP, with the caller's token")
+    i += _arrow(545, 190, 595, 285) + _arrow(545, 310, 595, 310)
+    # support strip
+    sup = [("Entra ID", "Sign-in, tokens, roles"), ("Key Vault", "Secrets, by reference"),
+           ("App Configuration", "Payout limit, kill switch"), ("App Insights", "Traces and APIM analytics")]
+    for k, (t, l) in enumerate(sup):
+        x = 215 + k * 187
+        i += f'<rect class="bar" x="{x}" y="400" width="175" height="58" rx="8"/><text class="t" x="{x+12}" y="424" style="font-size:13px">{t}</text><text class="s" x="{x+12}" y="444">{l}</text>'
+    i += _label(220, 486, "Each app has its own managed identity. A budget alert is set at $10.")
+    return _wrap(540, i, "The FNOL agent on Azure: Container Apps, API Management, Groq and PostgreSQL")
+
+
+def fnol():
+    journey = chain(
+        n2("ext", "A person", "Policyholder message", "Typed in the chat page."),
+        n2("chk", "Safety check C", "Router rules, in our code", "Claim status, refusals and 'I want a person' are answered with no model call."),
+        n2("chk", "Safety check C", "Injection rule, before the model", "Catches a planted instruction."),
+        n2("chk", "Safety check W", "API Management policy", "Model allow-list, rate limit, Content Safety on the prompt."),
+        n2("ext", "Outside Azure", "Groq model", "Called only when needed."),
+    )
+    back = chain(
+        n2("ext", "Outside Azure", "Groq model", "Writes the reply."),
+        n2("chk", "Safety check W", "API Management policy", "Content Safety on the reply. Verdicts logged as check results."),
+        n2("chk", "Safety check C", "Reply rules, in our code", "Money in rupees, no personal data echoed, claim named. Blocks if a rule fails."),
+        n2("ext", "A person", "Policyholder", "Sees the reply."),
+    )
+    rows = [
+        ("Agent Service (runs the agent)", "agent_harness and Pydantic AI in a Container App", "You run the code. Azure runs the container."),
+        ("Model deployment in Foundry Models", "Groq gpt-oss-120b, behind API Management", "The model is outside Azure."),
+        ("Foundry guardrail (G1 to G4, M1, M2)", "Our reply rules, our injection rule, and Content Safety called from the API Management policy", "No Foundry guardrails exist here. Prompt Shields and content filters come with Foundry models."),
+        ("Tools and knowledge", "Our own claims system, an MCP server on PostgreSQL", "Calls carry the caller's token."),
+        ("Conversation state and memory", "PostgreSQL (agent state)", "You own the tables."),
+        ("Human approval of a tool action", "DBOS durable waits on PostgreSQL, and the handler desk", "A payout above the limit waits for a person."),
+        ("Evaluators (built-in catalogue)", "Plug-in checks placed by evaluators.yaml at reply, online and release positions", "Our own checks. Azure's evaluators need a Foundry project."),
+        ("Tracing and monitoring", "OpenTelemetry to Application Insights", "Same idea as Foundry tracing."),
+        ("Roles and managed identity", "Entra ID sign-in, an on-behalf-of token to the claims system, a managed identity per app", "Same ideas, applied by hand."),
+        ("Quotas and cost control", "APIM rate limit and token metrics, a per-turn budget, a $10 budget alert", "No Foundry quotas."),
+    ]
+    trs = "".join(f"<tr><td>{a}</td><td>{b}</td><td>{c}</td></tr>" for a, b, c in rows)
+    return f"""<section class="plain" id="fnol">
+<h2>Our FNOL agent: the same map, a different architecture</h2>
+<p>The motor-claims FNOL agent does <b>not</b> use Foundry. It is built on your own harness and runs on Azure Container Apps. Seen through the three choices, it is a different combination from the Foundry one above.</p>
+<div class="tbl"><table><thead><tr><th>Choice</th><th>Foundry picture</th><th>FNOL agent</th></tr></thead><tbody>
+<tr><td><b>1 · Where the agent runs</b></td><td>1A prompt agent, 1B hosted agent, or 1C your code elsewhere</td><td>Closest to <b>1C</b>: your own code on Container Apps. There is no Agent Service.</td></tr>
+<tr><td><b>2 · How it reaches the model</b></td><td>2A direct, 2B gateway, 2C connected model</td><td><b>2B</b>: through API Management, the AI gateway.</td></tr>
+<tr><td><b>3 · Where the model runs</b></td><td>3A serverless, 3B managed compute, 3C Azure Local, 3D elsewhere</td><td><b>3D</b>: Groq, outside Azure.</td></tr>
+</tbody></table></div>
+<h3>The architecture, as built</h3>
+{fnol_svg()}
+<p class="note">Source: the repo's Bicep modules, the Azure overlay (config/azure.yaml), the API Management policy and the plan page (last updated 14 Oct 2026). Container images come from GitHub's container registry.</p>
+<h3>Where the safety checks sit, step by step</h3>
+<p><b>Going in.</b> The message passes our rules first, and only then the gateway and the model.</p>
+{journey}
+<p><b>Coming back.</b> The reply is checked twice before the policyholder sees it.</p>
+{back}
+<p class="note">W and C are the same markers as in the guardrail pictures above. The reply rules run inline and can block. Other checks run after the turn or as a gate before release.</p>
+<h3>What stands in for each Foundry piece</h3>
+<div class="tbl"><table><thead><tr><th>In Foundry</th><th>In our FNOL stack</th><th>Note</th></tr></thead><tbody>{trs}</tbody></table></div>
+<div class="box"><h4>What this means for AI-103</h4><ul>
+<li>The exam tests the <b>Foundry column</b>. Your FNOL stack uses none of it, so the exam is not a review of your own project.</li>
+<li>The ideas match one to one. Learning the Foundry name for each idea is the exam work.</li>
+<li>If you ever moved FNOL onto Foundry, the model could become a Foundry deployment, the agent could become a prompt or hosted agent, and Foundry guardrails would apply. Foundry guardrails would not apply to the Groq model while it sits behind the gateway.</li>
+</ul></div>
+</section>
+"""
+
+
+def binding():
+    fam = [
+        ("OpenAI models sold by Azure", "GPT-4.1, GPT-5, o4-mini, GPT-4o and others",
+         "Serverless (3A). Deployment types depend on the model: Global, Data Zone, Standard, Provisioned or Batch.",
+         "Foundry guardrails and content filtering apply. Billed through Azure meters.",
+         "The most options. The only family listed here with Data Zone choices outside the US, as far as I found."),
+        ("Claude (Anthropic)", "Opus, Sonnet, Haiku and others",
+         "Serverless (3A) in two versions. <b>Hosted on Azure</b>: Global Standard, and Data Zone Standard (US only). <b>Hosted on Anthropic infrastructure</b>: Global Standard only.",
+         "Anthropic's own safety systems are active. I did not find a statement that Foundry guardrails apply, so check before relying on them. Billed through Azure Marketplace.",
+         "Needs a paid Azure subscription. Free trial and credit-only subscriptions are not supported. Uses the Messages API. Hosted on Anthropic means data may be processed outside Azure. No EU data zone is listed."),
+        ("gpt-oss-120b (OpenAI open-weight, preview)", "The model your FNOL agent uses today, through Groq",
+         "In Foundry as a model sold by Azure (preview, needs a Foundry project) and also on managed compute (3B). You can also run it yourself, for example on Container Apps serverless GPUs.",
+         "Foundry guardrails apply on the Foundry deployment. Not on managed compute (no built-in content filtering) and not on Groq.",
+         "Same weights in four places. Only the place changes what you get."),
+        ("Open-source and partner models", "Llama, Mistral, Qwen, NVIDIA Nemotron and others",
+         "Select partner models are serverless. Open-source models use managed compute (3B). Anything else can sit behind a gateway (3D).",
+         "Built-in content filtering is not available on managed compute.",
+         "Managed compute is billed per hour per GPU, with its own GPU quota."),
+        ("A model hosted by someone else", "Groq or any OpenAI-compatible provider",
+         "Reached through your gateway (3D). It is a connected model if you use Foundry agents.",
+         "No Foundry guardrails. You own the safety checks.",
+         "This is your dev setup today: API Management in front of Groq."),
+    ]
+    frows = "".join(f"<tr><td><b>{a}</b><br><span class='s'>{b}</span></td><td>{c}</td><td>{d}</td><td>{e}</td></tr>" for a, b, c, d, e in fam)
+
+    perms = [
+        ("M1 · Your production target", "APIM, then Foundry Models", "Microsoft hosts GPT and Claude deployments", "Foundry guardrails on the deployment, plus the gateway policy and your own rules", "One door, one identity, one bill. The golden set picks the model per job."),
+        ("M2 · Your dev setup today", "APIM Consumption, then Groq", "Groq, outside Azure", "No Foundry guardrails. Content Safety is called from the APIM policy. Your own rules.", "Free. The spec says moving to Foundry later is a backend change in APIM, not in code."),
+        ("M3 · No gateway", "Your agent calls Foundry directly", "Microsoft hosts the deployment", "Foundry guardrails", "Simpler. You lose the shared door, token metrics and failover."),
+        ("M4 · Open-source gateway", "LiteLLM proxy on Container Apps, then any model", "Wherever the backend is", "Your own or the backend's", "More to run, easier exit. Listed as the open-source option."),
+        ("M5 · Your own GPUs", "vLLM on AKS", "You run it", "Your own", "Only when you need your own GPUs. The spec says AKS is for GPUs, mesh or very large scale."),
+        ("M6 · Foundry-native", "Foundry Agent Service calls Foundry models", "Microsoft hosts the deployment", "Foundry guardrails on agent and model", "The AI-103 picture. Not your decision A, which keeps the loop in your own code."),
+    ]
+    prows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td><td>{e}</td></tr>" for a, b, c, d, e in perms)
+
+    cs = [
+        ("L1 Context assembly", "Foundry prompt management (thin)", "Jinja templates, prompts in Git", "Ours: own assembler, prompts in Git"),
+        ("L2 Model invocation", "APIM AI gateway, then Foundry Models", "LiteLLM proxy on Container Apps; vLLM on AKS; Pydantic AI model layer", "Azure and open source: APIM to Foundry, called through Pydantic AI"),
+        ("L4 Control loop", "Foundry Agent Service; Microsoft Agent Framework", "Own Python loop; Pydantic AI; LangGraph", "Ours: hand-written loop"),
+        ("L5 State and memory", "Azure Database for PostgreSQL; Cosmos DB", "PostgreSQL or Redis containers", "Azure: PostgreSQL"),
+        ("L18 Knowledge and retrieval", "Azure AI Search", "pgvector; Qdrant on Container Apps", "Open source: pgvector on PostgreSQL"),
+        ("L3 Tools", "MCP servers on Container Apps behind APIM; Foundry tools", "MCP Python SDK or FastMCP servers", "Ours: dedicated MCP servers behind APIM"),
+        ("L14 Human approval", "Durable Task Scheduler; Logic Apps with Teams cards", "DBOS; Temporal on AKS or Temporal Cloud", "Open source: DBOS, plus Teams cards"),
+        ("L7 Policy and safety", "Content Safety (Prompt Shields, groundedness); AI Language PII", "Presidio; OPA; NeMo Guardrails; Llama Guard", "Ours: positioned rules, plus Azure detectors"),
+        ("L16 Identity and secrets", "Entra ID, External ID, managed identity, Key Vault", "Keycloak; HashiCorp Vault", "Azure: Entra, managed identity, Key Vault"),
+        ("L11 Observability", "Application Insights; Managed Prometheus and Grafana; Foundry tracing", "OpenTelemetry Collector; Langfuse; Prometheus; Grafana; Jaeger", "Azure: managed stack, fed by OpenTelemetry"),
+        ("L12 Evaluation", "Foundry evaluation; azure-ai-evaluation; AI Red Teaming Agent", "AgentTwin; pytest; DeepEval; promptfoo; PyRIT; Inspect", "Open source: AgentTwin and pytest, plus Azure judges"),
+        ("L15 Release and config", "App Configuration; Container Apps revisions; Container Registry; Bicep", "OpenFeature with flagd; Unleash; Terraform; Argo CD", "Azure: App Configuration and revisions"),
+        ("Hosting", "Azure Container Apps; AKS", "Docker Compose (local only)", "Azure: Container Apps"),
+    ]
+    crows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td><td>{c}</td><td>{d}</td></tr>" for a, b, c, d in cs)
+
+    stacks = [
+        ("S1 · Your decided stack", "Own loop on Container Apps", "APIM to Foundry Models (GPT and Claude)", "PostgreSQL, with pgvector", "DBOS on PostgreSQL", "Entra, managed identity, Key Vault", "Application Insights, with Prometheus and Grafana"),
+        ("S2 · Your free-tier dev stack (built)", "Own loop on Container Apps", "APIM Consumption to Groq", "PostgreSQL B1ms, with pgvector", "DBOS on PostgreSQL", "Entra, managed identity, Key Vault", "Application Insights only"),
+        ("S3 · Foundry-native", "Foundry Agent Service or Microsoft Agent Framework", "Foundry Models, direct or through APIM", "Cosmos DB or PostgreSQL, with AI Search", "Durable Task Scheduler or Logic Apps with Teams cards", "Entra, managed identity, Key Vault", "Foundry tracing, plus Application Insights"),
+        ("S4 · Mostly open source on Azure", "Own loop or LangGraph", "LiteLLM proxy, vLLM on AKS", "PostgreSQL, Qdrant", "Temporal", "Keycloak, HashiCorp Vault", "OpenTelemetry Collector, Langfuse, Prometheus, Grafana"),
+    ]
+    srows = "".join("<tr>" + "".join(f"<td>{x}</td>" for x in r) + "</tr>" for r in stacks)
+
+    return f"""<section class="plain" id="binding">
+<h2>Our binding spec: the Azure options, and does the model change them?</h2>
+<p>Your Azure binding profile (<span class="k">stacks/azure.yaml</span>) names one adapter for each concern, such as <span class="k">model: apim-ai-gateway</span> or <span class="k">state: azure-postgresql-flexible</span>. The binding cheat sheet in the Azure deck lists the options for each. The rule for choosing, from the onboarding slide: bind each port in order, <b>the same engine managed, then an Azure service, then open source on Azure, then your own code</b>.</p>
+
+<h3>Does the architecture depend on which model you use?</h3>
+<p><b>Mostly no.</b> The loop, state, identity, tools, approvals, tracing and release stay the same. Your spec keeps the model behind one gateway and one port, so changing the model is a backend change. It does change <b>four things</b>:</p>
+<ol>
+<li><b>Where and how the model can run.</b> Which deployment types exist, and whether it is serverless, on managed compute, or outside Azure.</li>
+<li><b>Where data is processed.</b> This is the data residency question.</li>
+<li><b>Whether Foundry guardrails apply.</b> They do for Foundry deployments, and not on managed compute or behind a gateway to an outside provider.</li>
+<li><b>Billing and rules of access.</b> Azure meters or Azure Marketplace, and whether a free trial works.</li>
+</ol>
+<p>A fifth difference, the API shape (Claude uses the Messages API), is hidden by your model port.</p>
+<div class="tbl"><table><thead><tr><th>Model family</th><th>How it runs in Azure</th><th>Guardrails and billing</th><th>Watch out</th></tr></thead><tbody>{frows}</tbody></table></div>
+<div class="box trapbox"><h4>For the FNOL agent</h4><ul>
+<li>You are on an Azure free trial, and Claude on Foundry needs a paid subscription. That is one reason Groq is the dev choice.</li>
+<li>If a client needs processing inside the EU, check the deployment type per model. The Claude entries list a US data zone only.</li>
+<li>Your spec says the golden set picks the model per job, so this table is a check on what each choice allows, not a fixed choice.</li>
+</ul></div>
+
+<h3>The permutations of your model binding</h3>
+<div class="tbl"><table><thead><tr><th>Option</th><th>Path</th><th>Who runs the model</th><th>Safety checks available</th><th>Why choose it</th></tr></thead><tbody>{prows}</tbody></table></div>
+
+<h3>The options for every concern</h3>
+<p class="note">From the binding cheat sheet in the Azure deck (slide 42). "Our pick" is the decision recorded there.</p>
+<div class="tbl"><table><thead><tr><th>Concern</th><th>Azure managed service</th><th>Open source, run on Azure</th><th>Our pick</th></tr></thead><tbody>{crows}</tbody></table></div>
+
+<h3>The combinations that make sense</h3>
+<div class="tbl"><table><thead><tr><th>Stack</th><th>Loop</th><th>Model path</th><th>State and knowledge</th><th>Approvals</th><th>Identity</th><th>Telemetry</th></tr></thead><tbody>{srows}</tbody></table></div>
+<p class="note">Sources: your binding profile (stacks/azure.yaml), the binding cheat sheet in the Azure architecture deck, and Microsoft Learn on <a href="https://learn.microsoft.com/azure/foundry/foundry-models/concepts/claude-models" target="_blank" rel="noopener">Claude models in Foundry</a>, <a href="https://learn.microsoft.com/azure/foundry/foundry-models/concepts/claude-models-hosting-comparison" target="_blank" rel="noopener">hosting options for Claude</a>, <a href="https://learn.microsoft.com/azure/foundry/foundry-models/concepts/models-sold-directly-by-azure" target="_blank" rel="noopener">models sold by Azure</a> and <a href="https://learn.microsoft.com/azure/foundry/concepts/deployments-overview" target="_blank" rel="noopener">deployment options</a>, checked 6 Dec 2026.</p>
+</section>
+"""
+
+
+def start_here():
+    toc = [
+        ("See how one request flows", "#pictures", "Pictures 1 and 2"),
+        ("Know where an AI gateway sits", "#gateway-sits", "Is Foundry a gateway, and when to add one"),
+        ("Know where safety checks sit and how to set them up", "#where-guardrails", "Pictures 4 to 7 and the table"),
+        ("Choose how to build, run and host", "#choices", "Three separate choices"),
+        ("See how our FNOL agent differs", "#fnol", "Its architecture, step by step"),
+        ("See the Azure options in our binding spec", "#binding", "And what changes with Claude or OpenAI"),
+        ("Look up a word", "#glossary", "Plain-word glossary"),
+    ]
+    trows = "".join(f'<tr><td>{a}</td><td><a href="{h}">{b}</a></td></tr>' for a, h, b in toc)
+
+    faq = [
+        ("Does the user's call go through the AI gateway first?",
+         "No. The user's request goes straight to the Foundry project endpoint. An AI gateway sits between the agent (or app) and the models and tools it calls. It is optional.",
+         "#gateway-sits"),
+        ("Is Foundry a gateway, or a platform that hosts models?",
+         "A platform. Foundry hosts model deployments, runs agents, and has built-in controls. A gateway is a separate, optional service in front of models and tools.",
+         "#gateway-sits"),
+        ("Do we always use an AI gateway?",
+         "No. Microsoft says Foundry's own controls are enough for many single-team workloads. Add a gateway when many apps, teams or providers need shared limits, routing or logs.",
+         "#gateway-sits"),
+        ("Which AI gateways exist in Azure?",
+         "Azure AI Gateway (a newer, separate resource type) and Azure API Management with its AI features. Foundry can also connect to a supported non-Azure gateway.",
+         "#gateway-sits"),
+        ("What is a Foundry guardrail?",
+         "A named group of safety checks that Foundry runs on a model or an agent. Each check names a risk, where to look, and what to do. Azure provides the detectors. You choose and assign them.",
+         "#where-guardrails"),
+        ("Do we have to build guardrails or evaluators?",
+         "No. Azure provides built-in guardrail detectors and a catalogue of built-in evaluators. You pick them and give them data. Custom ones are optional.",
+         "#where-guardrails"),
+        ("What does 'the model has no custom guardrail' mean?",
+         "Every model deployment already has a guardrail. If you have not assigned your own, it uses Microsoft's default, Microsoft.DefaultV2.",
+         "#where-guardrails"),
+        ("Is a gateway's safety policy the same as a Foundry guardrail?",
+         "No. They are different places. The gateway policy runs on the model call. The Foundry guardrail runs inside Foundry on a model or an agent. They can be used together.",
+         "#where-guardrails"),
+        ("Do Foundry guardrails apply to every model?",
+         "No. They apply to Foundry deployments. They do not apply to models on managed compute, or to models reached through a gateway as a connected model.",
+         "#binding"),
+        ("Is there one way to build and run an agent?",
+         "No. There are three separate choices: where the agent runs, how it reaches the model, and where the model runs. Each has a few options and they combine.",
+         "#choices"),
+        ("Who runs the machine the model runs on?",
+         "For serverless deployments and managed compute, Microsoft does. For Foundry Local on Azure Local, or a model you host yourself, you do.",
+         "#choices"),
+        ("Does the architecture depend on which model we use, such as Claude or OpenAI?",
+         "Mostly no. Four things change: where and how the model can run, where data is processed, whether Foundry guardrails apply, and billing. Claude on Foundry also needs a paid Azure subscription.",
+         "#binding"),
+        ("Is our FNOL agent built on Foundry?",
+         "No. It runs your own harness on Container Apps, calls Groq through API Management, and uses your own claims system. The Foundry pieces map one to one, but your stack does not use them.",
+         "#fnol"),
+        ("What does AI-103 test?",
+         "The Foundry side: resources and projects, deployment types, Agent Service, guardrails, evaluation, roles and networking. Your FNOL stack and gateways are background knowledge.",
+         "#binding"),
+    ]
+    frows = "".join(f'<tr><td><b>{q}</b></td><td>{a} <a href="{h}">Details</a></td></tr>' for q, a, h in faq)
+
+    gloss = [
+        ("Foundry", "Microsoft's managed platform for building, running and governing AI apps and agents."),
+        ("Foundry resource and project", "The resource is the main Azure object. A project inside it is a workspace for one app or team, with its own endpoint."),
+        ("Agent", "A model, instructions and tools that can reason over a request and take actions."),
+        ("Agent Service", "The Foundry service that runs agents and keeps their conversations, versions and traces."),
+        ("Prompt agent", "An agent you define by configuration. Foundry runs it. No code to host."),
+        ("Hosted agent", "An agent whose code you write and package as a container. Foundry runs the container."),
+        ("Responses API", "The API your code calls to use a Foundry model or agent directly."),
+        ("Model deployment", "A model made available at an endpoint, with a deployment type, quota and guardrail."),
+        ("Deployment type", "Sets where data is processed and how you pay: Global, Data Zone, Standard, Provisioned or Batch."),
+        ("Serverless API", "Models Microsoft hosts for you. You pay per token, or for reserved capacity."),
+        ("Managed compute", "Open-source or custom models on GPUs Foundry manages for you. Billed per hour per GPU."),
+        ("Guardrail", "A named group of safety controls you assign to a model or an agent."),
+        ("Control, risk and intervention point", "A control names a risk to detect, a place to look (user input, tool call, tool response, output) and an action."),
+        ("Evaluator", "A test that gives an AI answer a score or a pass or fail. It does not block."),
+        ("AI gateway", "An optional service in front of models and tools. It applies shared limits, routing, safety policy and logging."),
+        ("API Management", "Azure's API management service, with AI gateway features."),
+        ("Connected model", "A model reached through a gateway, used by a Foundry agent."),
+        ("MCP", "Model Context Protocol. A standard way for an agent to call tools."),
+        ("Entra ID and managed identity", "Microsoft's sign-in service, and an identity Azure gives an app so it needs no stored password."),
+        ("Token and key", "A token is temporary proof of identity that respects roles. A key is a secret string that gives full access."),
+        ("Binding", "In your harness, the choice of which service fills each concern, such as model, state or identity."),
+    ]
+    grows = "".join(f"<tr><td><b>{a}</b></td><td>{b}</td></tr>" for a, b in gloss)
+
+    return f"""<section class="plain" id="start">
+<h2>Start here: the five-minute version</h2>
+<ol>
+<li><b>Foundry is a managed platform.</b> It hosts models and runs agents. It is not mainly a gateway.</li>
+<li><b>An agent</b> is instructions, a model and tools. Foundry can run it for you, run your code, or you can run it yourself.</li>
+<li><b>The user's request goes straight to the agent.</b> An optional AI gateway sits in front of the models and tools the agent calls.</li>
+<li><b>A guardrail checks content</b> on a model or an agent. It is separate from roles, quotas and the gateway. Azure provides the detectors.</li>
+<li><b>Three choices are separate:</b> where the agent runs, how it reaches the model, and where the model runs. Learn them one at a time.</li>
+<li><b>Your FNOL agent uses a different combination:</b> your own code on Container Apps, through API Management, to a model on Groq. Foundry's agent service and guardrails do not apply to it.</li>
+</ol>
+<h3>Where to go next</h3>
+<div class="tbl"><table><thead><tr><th>If you want to…</th><th>Go to</th></tr></thead><tbody>{trows}</tbody></table></div>
+</section>
+
+<section class="plain" id="confusions">
+<h2>Confusions cleared</h2>
+<p>Every question that came up while building this page, with a short answer and a link to the detail.</p>
+<div class="tbl"><table><thead><tr><th>The question</th><th>The answer</th></tr></thead><tbody>{frows}</tbody></table></div>
+</section>
+
+<section class="plain" id="glossary">
+<h2>Glossary</h2>
+<div class="tbl"><table><thead><tr><th>Word</th><th>In plain words</th></tr></thead><tbody>{grows}</tbody></table></div>
+</section>
+"""
+
+
+def _reorder(html):
+    import re as _re
+    parts = _re.split(r'(?=<section class="plain)', html)
+    head, secs = parts[0], parts[1:]
+    order = ["Start here", "Confusions cleared", "Glossary", "Pictures, one idea", "Is Foundry a gateway",
+             "Do you always go", "The AI gateways in Azure", "What a Foundry guardrail is", "Where each guardrail sits",
+             "An important catch", "Three separate choices", "Our FNOL agent", "Our binding spec", "What this means for AI-103"]
+    def key(sec):
+        m = _re.search(r"<h2[^>]*>(.*?)</h2>", sec, _re.S)
+        t = m.group(1) if m else ""
+        for i, k in enumerate(order):
+            if t.startswith(k):
+                return i
+        return 98 if "sources" in sec[:60] else 50
+    secs = sorted(secs, key=key)
+    return head + "".join(secs)
+
+
 def body():
+    return _reorder(_body())
+
+
+def _body():
     legend = '''<div class="legend">
 <div class="box"><h4>What happens, in order</h4><ol>
 <li>The user or app sends a request to the <b>project endpoint</b>, signed in with Microsoft Entra ID. It does not pass through an AI gateway first.</li>
@@ -464,24 +779,18 @@ def body():
 <h1>The <span>big picture</span></h1>
 <p class="lede">What Foundry is, where a guardrail sits, and where an AI gateway fits. <em>Read the picture first, then the answers below it.</em></p>
 
-<section class="plain">
-<h2>Quick answers</h2>
-<div class="tbl"><table><thead><tr><th>Your question</th><th>Short answer</th></tr></thead><tbody>
-<tr><td><b>What is a Foundry guardrail?</b></td><td>A named group of safety checks that Foundry runs on a model or an agent. Each check says what risk to look for, where to look, and what to do when it is found. Azure provides the detectors. You choose and assign them.</td></tr>
-<tr><td><b>Is Foundry a gateway, or a platform that hosts models?</b></td><td>A platform. Foundry hosts model deployments, runs agents, and includes built-in controls. It is not primarily a gateway. It can also connect to a gateway.</td></tr>
-<tr><td><b>Do you always go through an AI gateway?</b></td><td><b>No.</b> Microsoft says Foundry's own controls are enough for many single-team workloads, and a gateway adds something to run and depend on. Add one when many apps, teams or providers need shared control.</td></tr>
-<tr><td><b>Is there one way to build and run agents?</b></td><td>No. There are three separate choices: where the agent runs, how it reaches the model, and where the model runs. Each has a few options and they combine. See the section below.</td></tr>
-<tr><td><b>Where can guardrails sit?</b></td><td>Five places: on the agent (four checkpoints), on the model deployment, in an AI gateway, as network egress controls on hosted agents, and in your own code. They can all be used together.</td></tr>
-<tr><td><b>Which gateways exist in Azure?</b></td><td>Azure AI Gateway (a newer, separate resource type) and Azure API Management with its AI gateway features. Foundry can also connect to a supported non-Azure gateway.</td></tr>
-</tbody></table></div>
-</section>
+{start_here()}
 
 {pictures()}
 
 {choices()}
 
+{fnol()}
 
-<section class="plain">
+{binding()}
+
+
+<section class="plain" id="where-guardrails">
 <h2>Where each guardrail sits, and how you set it up</h2>
 <div class="tbl"><table><thead><tr><th>Marker</th><th>Where it sits</th><th>What it checks</th><th>How you set it up</th><th>Can it block?</th></tr></thead><tbody>
 <tr><td><span class="dot a">G1</span></td><td>Agent guardrail, <b>user input</b></td><td>The prompt reaching the agent</td><td>Foundry portal: Build, then Guardrails, then Create guardrail. Add controls, then assign it to the agent. Or use guided set-up (preview), which asks questions about the agent. Or the REST API, where a guardrail is called an RAI policy.</td><td>Yes. Agents support annotate and block.</td></tr>
@@ -512,7 +821,7 @@ def body():
 <p>The detectors are classification models from Azure AI Content Safety. You write no detector code. A guardrail does <b>not</b> replace roles, quotas or network rules. It only checks content.</p>
 </section>
 
-<section class="plain">
+<section class="plain" id="gateway-sits">
 <h2>Is Foundry a gateway or a platform?</h2>
 <p>Foundry is a <b>managed platform</b>. It hosts the models you deploy, runs the Agent Service, and gives you one place for roles, networking, tracing, evaluations and guardrails. A gateway is a different thing: a control point that sits <b>in front of</b> models and tools and applies shared rules to many callers.</p>
 <div class="tbl"><table><thead><tr><th></th><th>Foundry</th><th>An AI gateway</th></tr></thead><tbody>
