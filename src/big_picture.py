@@ -34,132 +34,125 @@ CSS = """
 
 
 def svg():
-    return '''<div class="bp-wrap"><svg class="bp" viewBox="0 0 1100 690" role="img" aria-label="End-to-end picture of one agent request through an optional AI gateway and the Foundry platform">
+    return '''<div class="bp-wrap"><svg class="bp" viewBox="0 0 1100 690" role="img" aria-label="End-to-end picture of one agent request, with an optional AI gateway on the model and tool calls">
 <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#56627A"/></marker></defs>
 
 <!-- client -->
-<rect class="box" x="20" y="250" width="170" height="110" rx="10"/>
-<text class="t c" x="105" y="282">User or client app</text>
-<text class="c" x="105" y="304">Web, Teams, Copilot,</text>
-<text class="c" x="105" y="322">or your own API</text>
-<text class="s c" x="105" y="346">Signed in with Entra ID</text>
-
-<!-- optional gateway -->
-<rect class="opt" x="230" y="190" width="170" height="250" rx="10"/>
-<text class="t c" x="315" y="218">AI gateway</text>
-<text class="s i c" x="315" y="236">optional</text>
-<text class="c" x="315" y="262">Checks who is calling</text>
-<text class="c" x="315" y="282">Limits tokens per team</text>
-<text class="c" x="315" y="324">Routes and fails over</text>
-<text class="c" x="315" y="368">Safety policy</text>
-<text class="c" x="315" y="388">Logs every call</text>
-<text class="s c" x="315" y="414">Azure AI Gateway or</text>
-<text class="s c" x="315" y="430">API Management</text>
+<rect class="box" x="20" y="260" width="190" height="110" rx="10"/>
+<text class="t c" x="115" y="292">User or client app</text>
+<text class="c" x="115" y="314">Web, Teams, Copilot,</text>
+<text class="c" x="115" y="332">or your own API</text>
+<text class="s c" x="115" y="356">Signed in with Entra ID</text>
 
 <!-- Foundry platform -->
-<rect class="plat" x="430" y="30" width="650" height="640" rx="14"/>
-<text class="t" x="450" y="58">Microsoft Foundry resource (a managed platform)</text>
-<text class="s" x="450" y="76">Microsoft runs the servers. You configure what runs on them.</text>
+<rect class="plat" x="300" y="30" width="780" height="640" rx="14"/>
+<text class="t" x="320" y="58">Microsoft Foundry resource (a managed platform)</text>
+<text class="s" x="320" y="76">Microsoft runs the servers. You configure what runs on them.</text>
 
-<rect class="box" x="450" y="92" width="610" height="400" rx="12"/>
-<text class="t" x="466" y="116">Project: the endpoint your app calls</text>
+<rect class="box" x="320" y="92" width="740" height="400" rx="12"/>
+<text class="t" x="336" y="116">Project: the endpoint your app calls</text>
 
 <!-- agent service -->
-<rect class="agent" x="470" y="135" width="230" height="335" rx="10"/>
-<text class="t" x="485" y="160">Foundry Agent Service</text>
-<text class="s" x="485" y="182">The agent holds:</text>
-<text x="485" y="204">• instructions</text>
-<text x="485" y="224">• a model to think with</text>
-<text x="485" y="244">• tools it may call</text>
-<text class="s" x="485" y="276">The service also:</text>
-<text x="485" y="298">• keeps the conversation</text>
-<text x="485" y="318">• stores memory (preview)</text>
-<text x="485" y="338">• scales and traces runs</text>
-<text class="s" x="485" y="370">Two ways to build:</text>
-<text x="485" y="392">Prompt agent: Foundry</text>
-<text x="485" y="410">runs it for you</text>
-<text x="485" y="432">Hosted agent: you</text>
-<text x="485" y="450">package your own code</text>
+<rect class="agent" x="340" y="135" width="230" height="335" rx="10"/>
+<text class="t" x="355" y="160">Foundry Agent Service</text>
+<text class="s" x="355" y="182">The agent holds:</text>
+<text x="355" y="204">• instructions</text>
+<text x="355" y="224">• a model to think with</text>
+<text x="355" y="244">• tools it may call</text>
+<text class="s" x="355" y="276">The service also:</text>
+<text x="355" y="298">• keeps the conversation</text>
+<text x="355" y="318">• stores memory (preview)</text>
+<text x="355" y="338">• scales and traces runs</text>
+<text class="s" x="355" y="370">Two ways to build:</text>
+<text x="355" y="392">Prompt agent: Foundry</text>
+<text x="355" y="410">runs it for you</text>
+<text x="355" y="432">Hosted agent: you</text>
+<text x="355" y="450">package your own code</text>
+
+<!-- optional AI gateway between the agent and the models and tools -->
+<rect class="opt" x="610" y="125" width="150" height="355" rx="10"/>
+<text class="t c" x="685" y="152">AI gateway</text>
+<text class="s i c" x="685" y="170">optional</text>
+<text class="c" x="685" y="262">Limits tokens</text>
+<text class="c" x="685" y="282">Routes and fails over</text>
+<text class="c" x="685" y="302">Safety policy</text>
+<text class="c" x="685" y="322">Logs every call</text>
+<text class="s c" x="685" y="446">Azure AI Gateway or</text>
+<text class="s c" x="685" y="462">API Management</text>
 
 <!-- model -->
-<rect class="box" x="830" y="135" width="220" height="150" rx="10"/>
-<text class="t" x="845" y="160">Model deployment</text>
-<text x="845" y="184">Hosted by Foundry Models</text>
-<text x="845" y="204">Type sets data location</text>
-<text x="845" y="222">and how you pay</text>
-<text x="845" y="246">Quota limits tokens a minute</text>
-<text x="845" y="266">Guardrail: default or yours</text>
+<rect class="box" x="810" y="135" width="240" height="150" rx="10"/>
+<text class="t" x="825" y="160">Model deployment</text>
+<text x="825" y="184">Hosted by Foundry Models</text>
+<text x="825" y="204">Type sets data location</text>
+<text x="825" y="222">and how you pay</text>
+<text x="825" y="246">Quota limits tokens a minute</text>
+<text x="825" y="266">Guardrail: default or yours</text>
 
 <!-- tools -->
-<rect class="box" x="830" y="315" width="220" height="150" rx="10"/>
-<text class="t" x="845" y="340">Tools and knowledge</text>
-<text x="845" y="364">Foundry IQ, AI Search</text>
-<text x="845" y="384">Azure Functions, OpenAPI</text>
-<text x="845" y="404">MCP servers</text>
-<text x="845" y="424">File search, code interpreter</text>
-<text class="s" x="845" y="450">Reached with a managed identity</text>
-
-<!-- optional gateway on outbound calls -->
-<rect class="opt" x="752" y="140" width="26" height="325" rx="8"/>
-<text class="s i c" transform="translate(770 302) rotate(-90)">optional gateway for model and tool calls</text>
+<rect class="box" x="810" y="315" width="240" height="150" rx="10"/>
+<text class="t" x="825" y="340">Tools and knowledge</text>
+<text x="825" y="364">Foundry IQ, AI Search</text>
+<text x="825" y="384">Azure Functions, OpenAPI</text>
+<text x="825" y="404">MCP servers</text>
+<text x="825" y="424">File search, code interpreter</text>
+<text class="s" x="825" y="450">Reached with a managed identity</text>
 
 <!-- arrows -->
-<line class="arrow" x1="190" y1="300" x2="470" y2="300"/>
-<line class="arrow" x1="470" y1="345" x2="190" y2="345"/>
-<line class="arrow" x1="700" y1="190" x2="830" y2="190"/>
-<line class="arrow" x1="830" y1="228" x2="700" y2="228"/>
-<line class="arrow" x1="700" y1="380" x2="830" y2="380"/>
-<line class="arrow" x1="830" y1="425" x2="700" y2="425"/>
-<line class="arrow" x1="940" y1="465" x2="940" y2="504"/>
+<line class="arrow" x1="210" y1="300" x2="340" y2="300"/>
+<line class="arrow" x1="340" y1="345" x2="210" y2="345"/>
+<line class="arrow" x1="570" y1="190" x2="810" y2="190"/>
+<line class="arrow" x1="810" y1="228" x2="570" y2="228"/>
+<line class="arrow" x1="570" y1="380" x2="810" y2="380"/>
+<line class="arrow" x1="810" y1="425" x2="570" y2="425"/>
+<line class="arrow" x1="930" y1="465" x2="930" y2="504"/>
 
 <!-- data and bars -->
-<rect class="bar" x="450" y="504" width="610" height="34" rx="8"/>
-<text x="466" y="526">Your Azure resources the tools read: AI Search, Storage, Cosmos DB, Key Vault</text>
-<rect class="bar" x="450" y="548" width="610" height="34" rx="8"/>
-<text x="480" y="570">Security: Entra ID roles, managed identity, private endpoints, Azure Policy</text>
-<rect class="bar" x="450" y="592" width="610" height="34" rx="8"/>
-<text x="480" y="614">Observability: tracing to Application Insights, evaluations, red teaming</text>
+<rect class="bar" x="320" y="504" width="740" height="34" rx="8"/>
+<text x="336" y="526">Your Azure resources the tools read: AI Search, Storage, Cosmos DB, Key Vault</text>
+<rect class="bar" x="320" y="548" width="740" height="34" rx="8"/>
+<text x="350" y="570">Security: Entra ID roles, managed identity, private endpoints, Azure Policy</text>
+<rect class="bar" x="320" y="592" width="740" height="34" rx="8"/>
+<text x="350" y="614">Observability: tracing to Application Insights, evaluations, red teaming</text>
 
 <!-- step badges -->
-<circle class="step" cx="210" cy="300" r="11"/><text class="stepn" x="210" y="304">1</text>
-<circle class="step" cx="315" cy="190" r="11"/><text class="stepn" x="315" y="194">2</text>
-<circle class="step" cx="470" cy="135" r="11"/><text class="stepn" x="470" y="139">3</text>
-<circle class="step" cx="830" cy="135" r="11"/><text class="stepn" x="830" y="139">4</text>
-<circle class="step" cx="830" cy="315" r="11"/><text class="stepn" x="830" y="319">5</text>
-<circle class="step" cx="415" cy="345" r="11"/><text class="stepn" x="415" y="349">6</text>
-<circle class="step" cx="462" cy="609" r="11"/><text class="stepn" x="462" y="613">7</text>
+<circle class="step" cx="275" cy="300" r="11"/><text class="stepn" x="275" y="304">1</text>
+<circle class="step" cx="340" cy="135" r="11"/><text class="stepn" x="340" y="139">2</text>
+<circle class="step" cx="810" cy="135" r="11"/><text class="stepn" x="810" y="139">3</text>
+<circle class="step" cx="810" cy="315" r="11"/><text class="stepn" x="810" y="319">4</text>
+<circle class="step" cx="275" cy="345" r="11"/><text class="stepn" x="275" y="349">5</text>
+<circle class="step" cx="332" cy="609" r="11"/><text class="stepn" x="332" y="613">6</text>
 
 <!-- guardrail badges -->
-<circle class="g" cx="458" cy="300" r="11"/><text class="gn" x="458" y="304">G1</text>
-<circle class="g" cx="458" cy="345" r="11"/><text class="gn" x="458" y="349">G4</text>
-<circle class="g" cx="718" cy="380" r="11"/><text class="gn" x="718" y="384">G2</text>
-<circle class="g" cx="718" cy="425" r="11"/><text class="gn" x="718" y="429">G3</text>
+<circle class="g" cx="328" cy="300" r="11"/><text class="gn" x="328" y="304">G1</text>
+<circle class="g" cx="328" cy="345" r="11"/><text class="gn" x="328" y="349">G4</text>
+<circle class="g" cx="604" cy="380" r="11"/><text class="gn" x="604" y="384">G2</text>
+<circle class="g" cx="604" cy="425" r="11"/><text class="gn" x="604" y="429">G3</text>
 
 <!-- other guardrail places -->
-<circle class="w" cx="385" cy="190" r="11"/><text class="mn" x="385" y="194">W</text>
-<circle class="k" cx="190" cy="250" r="11"/><text class="mn" x="190" y="254">C</text>
-<circle class="k" cx="700" cy="135" r="11"/><text class="mn" x="700" y="139">C</text>
-<circle class="m" cx="718" cy="190" r="11"/><text class="mn" x="718" y="194">M1</text>
-<circle class="m" cx="718" cy="228" r="11"/><text class="mn" x="718" y="232">M2</text>
-<circle class="e" cx="585" cy="470" r="11"/><text class="mn" x="585" y="474">E</text>
+<circle class="w" cx="760" cy="125" r="11"/><text class="mn" x="760" y="129">W</text>
+<circle class="k" cx="210" cy="260" r="11"/><text class="mn" x="210" y="264">C</text>
+<circle class="k" cx="570" cy="135" r="11"/><text class="mn" x="570" y="139">C</text>
+<circle class="m" cx="604" cy="190" r="11"/><text class="mn" x="604" y="194">M1</text>
+<circle class="m" cx="604" cy="228" r="11"/><text class="mn" x="604" y="232">M2</text>
+<circle class="e" cx="455" cy="470" r="11"/><text class="mn" x="455" y="474">E</text>
 </svg></div>'''
 
 
 def body():
     legend = '''<div class="legend">
 <div class="box"><h4>What happens, in order</h4><ol>
-<li>The user or app sends a request, signed in with Microsoft Entra ID.</li>
-<li><b>Optional:</b> an AI gateway checks the caller, applies limits and policies, and logs the call.</li>
-<li>The request reaches the project endpoint and the <b>Agent Service</b>, which loads the agent and its conversation.</li>
-<li>The agent calls the <b>model deployment</b> to decide what to do.</li>
-<li>If the agent needs data or an action, it calls a <b>tool</b>. The tool reads your Azure resources.</li>
+<li>The user or app sends a request to the <b>project endpoint</b>, signed in with Microsoft Entra ID. It does not pass through an AI gateway first.</li>
+<li>The <b>Agent Service</b> loads the agent and its conversation.</li>
+<li>The agent calls the <b>model deployment</b> to decide what to do. If you use a gateway, this call goes through it.</li>
+<li>If the agent needs data or an action, it calls a <b>tool</b>, again through the gateway if you use one. The tool reads your Azure resources.</li>
 <li>The final answer goes back to the user.</li>
 <li>Every step is recorded as a trace, and evaluations can score a sample of runs.</li>
 </ol></div>
 <div class="box"><h4>Every place a safety check can sit</h4><ul>
 <li><span class="dot a">G</span><b>G1 to G4: Foundry guardrail on the agent.</b> Checks user input, tool call, tool response and output.</li>
 <li><span class="dot m">M</span><b>M1, M2: Foundry guardrail on the model deployment.</b> Checks what goes into the model and what comes out.</li>
-<li><span class="dot w">W</span><b>W: gateway safety policy.</b> Runs before the request reaches the model.</li>
+<li><span class="dot w">W</span><b>W: gateway safety policy.</b> Runs on calls to the model, before they reach it.</li>
 <li><span class="dot e">E</span><b>E: network egress control.</b> Limits where a hosted agent may connect.</li>
 <li><span class="dot k">C</span><b>C: your own code.</b> In your app, or in a hosted agent.</li>
 </ul>
@@ -172,8 +165,8 @@ def body():
         node("Model deployment and tools", "Called by the agent inside Foundry."),
     )
     governed = flow(
-        node("Apps and teams", "Many callers, one front door."),
-        node("AI gateway", "Shared policies: limits, routing, safety, logging.", "check"),
+        node("Apps and agents", "Many callers sharing the same models and tools."),
+        node("AI gateway", "Sits in front of the models and tools. Shared policies: limits, routing, safety, logging.", "check"),
         node("Models and tools", "Foundry deployments, other providers, MCP servers."),
     )
 
@@ -195,6 +188,7 @@ def body():
 <section class="plain">
 <h2>One agent request, end to end</h2>
 <p>Blue numbers show the path of one request. The coloured letters mark <b>every place a safety check can sit</b>. Dashed boxes are optional. The table under the picture says how to set up each one.</p>
+<div class="frame"><b>Where the AI gateway sits.</b> It sits between the agent and the models and tools the agent calls. It is not the first stop for the user's request. A gateway can also be placed in front of an app that calls models directly, without an agent.</div>
 {svg()}
 {legend}
 </section>
@@ -208,7 +202,7 @@ def body():
 <tr><td><span class="dot a">G3</span></td><td>Same guardrail, <b>tool response</b> (preview)</td><td>What the tool returns, for example a hidden instruction inside a document</td><td>Pick Tool response as the intervention point. Same tool limits as G2.</td><td>Yes</td></tr>
 <tr><td><span class="dot a">G4</span></td><td>Same guardrail, <b>output</b></td><td>The final answer</td><td>Pick Output as the intervention point.</td><td>Yes</td></tr>
 <tr><td><span class="dot m">M1 M2</span></td><td>Guardrail on the <b>model deployment</b>, input and output</td><td>Prompts sent to the model and the answers it returns</td><td>Assign a guardrail to the deployment in the portal, or set <span class="k">raiPolicyName</span> on the deployment through the REST API. The default, Microsoft.DefaultV2, is already assigned until you change it.</td><td>Yes. Annotate, or annotate and block. Blocked input returns an error. Blocked output can return a filtered answer.</td></tr>
-<tr><td><span class="dot w">W</span></td><td><b>AI gateway</b> safety policy</td><td>Prompts, and optionally the answers</td><td>API Management: add the <span class="k">llm-content-safety</span> policy in the policy XML, with category thresholds, blocklists and prompt-attack checks. Azure AI Gateway: add a policy in its own portal.</td><td>Yes. API Management returns a 403 error.</td></tr>
+<tr><td><span class="dot w">W</span></td><td><b>AI gateway</b> safety policy, on the model call</td><td>Prompts going to the model, and optionally the answers</td><td>API Management: add the <span class="k">llm-content-safety</span> policy in the policy XML, with category thresholds, blocklists and prompt-attack checks. Azure AI Gateway: add a policy in its own portal.</td><td>Yes. API Management returns a 403 error.</td></tr>
 <tr><td><span class="dot e">E</span></td><td><b>Network egress controls</b> on hosted agents</td><td>The outbound connections the agent makes</td><td>Configured in the same guardrail (RAI policy). Most egress controls are generally available. Transform rules are still preview.</td><td>Limits where the agent can connect</td></tr>
 <tr><td><span class="dot k">C</span></td><td><b>Your own code</b></td><td>Anything you write: business rules, or calls to the Azure AI Content Safety API, which can scan a prompt and up to five documents for attacks</td><td>You write it, host it, and keep it updated.</td><td>Only if you code it to</td></tr>
 </tbody></table></div>
@@ -248,7 +242,7 @@ def body():
 {direct}
 <p class="note">Path A: no gateway. The app calls Foundry directly.</p>
 {governed}
-<p class="note">Path B: a gateway as the shared front door. A gateway enforces its policies only for traffic that goes through its endpoint. A call straight to the backend model bypasses it.</p>
+<p class="note">Path B: apps and agents call models and tools through a gateway. A gateway enforces its policies only for traffic that goes through its endpoint. A call straight to the backend model bypasses it.</p>
 <div class="tbl"><table><thead><tr><th>Add a gateway when…</th><th>You can skip it when…</th></tr></thead><tbody>
 <tr><td>Several apps or teams share models and need separate limits and keys</td><td>One team runs one workload</td></tr>
 <tr><td>You use models from several providers or subscriptions and want one endpoint</td><td>Foundry's guardrails, quotas and tracing meet your needs</td></tr>
