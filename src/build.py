@@ -6,6 +6,19 @@ from d345 import LESSONS345, QUESTIONS345
 LESSONS = L12 + LESSONS345
 QUESTIONS = Q12 + QUESTIONS345
 
+# plain-language explanations (written separately; applied over the originals)
+import importlib
+for _m in ("q_plain_1", "q_plain_2", "q_plain_3"):
+    try:
+        _ov = importlib.import_module(_m).OVERRIDES
+    except ModuleNotFoundError:
+        continue
+    for q in QUESTIONS:
+        o = _ov.get(q["id"])
+        if o:
+            q["runnerWhy"] = o["runnerWhy"]; q["eli5"] = o["eli5"]
+            q["think"].update(premise=o["premise"], map=o["map"], apply=o["apply"], rule=o["rule"])
+
 # deterministic shuffle of options; remap answer and runner-up
 def positions(seed):
     r = random.Random(seed); c = [0]*4

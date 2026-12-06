@@ -188,7 +188,7 @@ footer{padding-block:40px;color:var(--muted);font-size:13px}
   }
   // ---- questions ----
   var filter='all';
-  var STEPS=['Read','Answer','Think it through','ELI5','Rule'];
+  var STEPS=['Read','Answer','Why','In plain words','The rule'];
   function renderQs(){
     var host=document.getElementById('qlist');
     var list=QUESTIONS.filter(function(q){return filter==='all'||String(q.d)===filter});
@@ -215,30 +215,34 @@ footer{padding-block:40px;color:var(--muted);font-size:13px}
       art.querySelectorAll('.pane').forEach(function(p){p.hidden=+p.getAttribute('data-pane')!==k});
       if(k===0) art.querySelector('.stem').scrollIntoView({block:'nearest'});
     })});
-    host.querySelectorAll('.nextbtn').forEach(function(b){b.addEventListener('click',function(){
+    host.querySelectorAll('.revealbtn').forEach(function(b){b.addEventListener('click',function(){
+      var id=b.getAttribute('data-reveal'); answers[id]=-1; store.set('azai.answers',answers); renderQs(); meter();
+      var el=document.getElementById('Q-'+id); if(el) el.scrollIntoView({block:'nearest'});
+    })});
+    host.querySelectorAll('.nextbtn:not(.revealbtn)').forEach(function(b){b.addEventListener('click',function(){
       var art=b.closest('.q'); var k=+b.getAttribute('data-next'); var btn=art.querySelector('.steps button[data-step="'+k+'"]'); if(btn) btn.click();
     })});
-    var tot=QUESTIONS.length, ans=0, ok=0; QUESTIONS.forEach(function(q){if(answers[q.id]!==undefined){ans++; if(answers[q.id]===q.answer)ok++;}});
+    var tot=QUESTIONS.length, ans=0, ok=0; QUESTIONS.forEach(function(q){if(answers[q.id]>=0){ans++; if(answers[q.id]===q.answer)ok++;}});
     document.getElementById('qscore').textContent=ok+' correct of '+ans+' answered · '+tot+' questions';
   }
   function paneAfter(q,a){
-    if(a===undefined) return '<div class="pane" data-pane="0"><p class="note">Read the stem once for the problem, then again for the one sentence that decides it. Pick an answer to unlock the explanations.</p></div>';
+    if(a===undefined) return '<div class="pane" data-pane="0"><p class="note">Read the stem once for the problem, then again for the one sentence that decides it. Pick an answer, or show the answer and explanation without picking.</p><button class="nextbtn revealbtn" data-reveal="'+q.id+'">Show the answer and explanation</button></div>';
     var t=q.think, right=a===q.answer;
-    var v='<div class="verdict '+(right?'ok':'no')+'">'+(right?'Correct.':'Not this time.')+' The answer is '+'ABCD'[q.answer]+'. Runner-up: '+'ABCD'[q.runner]+' — '+md(q.runnerWhy)+'</div>';
+    var v='<div class="verdict '+((right||a<0)?'ok':'no')+'">'+(a<0?'':(right?'Correct. ':'Not this time. '))+'The answer is '+'ABCD'[q.answer]+'. Runner-up: '+'ABCD'[q.runner]+' — '+md(q.runnerWhy)+'</div>';
     var think='<div class="pane" data-pane="2">'+v+
-      '<div class="box"><h4>1 · Premise to correct</h4><p>'+md(t.premise)+'</p></div>'+
-      '<div class="box"><h4>2 · Mind map</h4><div class="tbl"><table><thead><tr><th>You observe</th><th>Where the fault is</th><th>Fix</th></tr></thead><tbody>'+
+      '<div class="box"><h4>1 · The wrong assumption this question tests</h4><p>'+md(t.premise)+'</p></div>'+
+      '<div class="box"><h4>2 · What the question shows, and what to choose</h4><div class="tbl"><table><thead><tr><th>What you see</th><th>What it means</th><th>What to choose</th></tr></thead><tbody>'+
         t.map.map(function(r){return '<tr><td>'+md(r[0])+'</td><td>'+md(r[1])+'</td><td>'+md(r[2])+'</td></tr>'}).join('')+'</tbody></table></div></div>'+
-      '<div class="box"><h4>3 · Apply it to the stem</h4>'+t.apply.map(function(x){return '<blockquote class="quote">'+md(x[0])+'</blockquote><p>'+md(x[1])+'</p>'}).join('')+'</div>'+
-      '<button class="nextbtn" data-next="3">Next → ELI5</button></div>';
-    var eli='<div class="pane" data-pane="3" hidden><div class="box"><h4>Explain it like I\'m five</h4><p>'+md(q.eli5)+'</p></div><button class="nextbtn" data-next="4">Next → Rule</button></div>';
-    var rule='<div class="pane" data-pane="4" hidden><div class="box"><h4>4 · Rule to remember</h4><p>'+md(t.rule)+'</p><p class="note">Exam guide: '+md(t.guide)+'</p></div>'+(q.lesson?'<p class="note">Lesson: <a href="#L-'+q.lesson+'">review it</a></p>':'')+'</div>';
-    var answer='<div class="pane" data-pane="1" hidden>'+v+'<button class="nextbtn" data-next="2">Next → Think it through</button></div>';
+      '<div class="box"><h4>3 · The words in the question that decide it</h4>'+t.apply.map(function(x){return '<blockquote class="quote">'+md(x[0])+'</blockquote><p>'+md(x[1])+'</p>'}).join('')+'</div>'+
+      '<button class="nextbtn" data-next="3">Next → In plain words</button></div>';
+    var eli='<div class="pane" data-pane="3" hidden><div class="box"><h4>In plain words</h4><p>'+md(q.eli5)+'</p></div><button class="nextbtn" data-next="4">Next → The rule</button></div>';
+    var rule='<div class="pane" data-pane="4" hidden><div class="box"><h4>4 · The rule to remember</h4><p>'+md(t.rule)+'</p><p class="note">Exam guide: '+md(t.guide)+'</p></div>'+(q.lesson?'<p class="note">Lesson: <a href="#L-'+q.lesson+'">review it</a></p>':'')+'</div>';
+    var answer='<div class="pane" data-pane="1" hidden>'+v+'<button class="nextbtn" data-next="2">Next → Why</button></div>';
     var read='<div class="pane" data-pane="0" hidden></div>';
     return read+answer+think+eli+rule;
   }
   function meter(){
-    var l=Object.keys(doneL).filter(function(k){return doneL[k]}).length, a=Object.keys(answers).length;
+    var l=Object.keys(doneL).filter(function(k){return doneL[k]}).length, a=Object.keys(answers).filter(function(k){return answers[k]>=0}).length;
     document.getElementById('meter').textContent=l+'/'+LESSONS.length+' lessons · '+a+'/'+QUESTIONS.length+' answered';
   }
   document.getElementById('qf').addEventListener('click',function(e){
