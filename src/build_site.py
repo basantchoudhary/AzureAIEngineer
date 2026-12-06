@@ -4,6 +4,8 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from d12 import LESSONS as L12
 from d345 import LESSONS345
+import d1_plain, d2_plain, d3_plain, d4_plain, d5_plain, memory_lookup
+PLAIN = {1: d1_plain, 2: d2_plain, 3: d3_plain, 4: d4_plain, 5: d5_plain}
 import bank_d1, bank_d2, lessons_d1, lessons_d2, mock1, mock2, dom3, dom4, dom5, model_guide, tco_page
 
 LESSONS = [l for l in L12 + LESSONS345]
@@ -16,7 +18,7 @@ def md(s):
     return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
 
 def page(title, rel, body, extra_head="", scripts=""):
-    nav = [("Home", "index.html"), ("Study guide", "AI-103/index.html"), ("D1", "D1-Plan-Manage/index.html"), ("D2", "D2-GenAI-Agents/index.html"), ("D3", "D3-Vision/index.html"), ("D4", "D4-Text/index.html"), ("D5", "D5-Extraction/index.html"), ("Choose a model", "Choose-Model/index.html"), ("Agent TCO", "Agent-TCO/index.html"), ("Mock #1", "Mock-Exam-1/index.html"), ("Mock #2", "Mock-Exam-2/index.html")]
+    nav = [("Home", "index.html"), ("Study guide", "AI-103/index.html"), ("Remember or look up", "Memory-vs-Lookup/index.html"), ("D1", "D1-Plan-Manage/index.html"), ("D2", "D2-GenAI-Agents/index.html"), ("D3", "D3-Vision/index.html"), ("D4", "D4-Text/index.html"), ("D5", "D5-Extraction/index.html"), ("Choose a model", "Choose-Model/index.html"), ("Agent TCO", "Agent-TCO/index.html"), ("Mock #1", "Mock-Exam-1/index.html"), ("Mock #2", "Mock-Exam-2/index.html")]
     links = "".join(f'<li><a href="{rel}{h}">{t}</a></li>' for t, h in nav)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -105,6 +107,9 @@ def build():
 <p class="lede">Choosing models and services, setting up Foundry, managing and securing it, and responsible AI. <em>Read a lesson, then test it in the practice bank.</em></p>
 <div class="tiles"><a class="tile" href="practice.html"><span class="lv">Practice</span><b>D1 practice bank →</b><p>{len(bank_d1.BANK["items"])} items, all formats, practice or timed exam mode.</p></a>
 <a class="tile" href="../Labs/week-01-keyless-call.html"><span class="lv">Lab</span><b>Week 1 lab →</b><p>Keyless call to a Foundry model, with a break-it exercise.</p></a></div>
+{d1_plain.html()}
+<h2>Condensed revision notes</h2>
+<p class="note">Short notes for the last days before the exam. Read the plain lessons above first.</p>
 {cards_html(lessons_d1, "d1")}
 <h2>All D1 lessons</h2>
 <div style="display:grid;gap:10px">{lessons_html(1)}</div>''')
@@ -126,7 +131,6 @@ def cards_html(mod, prefix):
                      "".join("<tr>" + "".join(f"<td>{md(x)}</td>" for x in r) + "</tr>" for r in t["rows"]) + '</tbody></table></div>') if t else ""
             items.append(f'''<article class="card" id="C-{c["id"]}"><header><span class="cid">{c["id"]}</span><h3>{md(c["title"])}</h3></header>
 <p class="one">{md(c["one"])}</p>
-<div class="bridge"><b>From CCA-F:</b> {md(c["bridge"])}</div>
 <div class="cgrid"><div class="box"><h4>How it works</h4><ol>{steps}</ol></div><div class="box"><h4>Must know</h4><ul>{facts}</ul></div></div>
 {table}<div class="box trapbox"><h4>Traps</h4><ul>{traps}</ul></div>
 <p class="note">Check yourself: {checks} · <a href="{E(c["src"])}" target="_blank" rel="noopener">Microsoft Learn</a></p></article>''')
@@ -145,9 +149,12 @@ def build_domain2():
 <div id="bank"></div>''', scripts='<script src="bank.js"></script><script src="../assets/practice.js"></script>'))
     open(os.path.join(d, "index.html"), "w").write(page("D2 lessons · AI-103", "../", f'''<div class="eyebrow"><b>Domain 2 · 30–35%</b>Implement generative AI and agentic solutions</div>
 <h1>Generative AI <span>and agents</span></h1>
-<p class="lede">The biggest domain, and the one closest to CCA-F. <em>Each card says what you already know from CCA-F, then the Azure detail the exam tests.</em></p>
+<p class="lede">The biggest domain, and the one closest to CCA-F. <em>Plain lessons first, then short revision notes.</em></p>
 <div class="frame"><b>How the exam asks:</b> about 80% of questions are Azure-specific (which service, setting, role, SDK call, or GA vs preview) and about 20% are concept-led. CCA-F gives you the why; these cards give you Azure's names, defaults, limits and traps.</div>
 <div class="tiles"><a class="tile" href="practice.html"><span class="lv">Practice</span><b>D2 practice bank →</b><p>{n} items, all formats, practice or timed exam mode.</p></a></div>
+{d2_plain.html()}
+<h2>Condensed revision notes</h2>
+<p class="note">Short notes for the last days before the exam. Read the plain lessons above first.</p>
 {cards_html(lessons_d2, "d2")}'''))
 
 def build_lab():
@@ -234,8 +241,15 @@ def build_dom(mod, folder, n, w, full, h1, lede):
 <h1>{h1}</h1>
 <p class="lede">{lede}</p>
 <div class="tiles"><a class="tile" href="practice.html"><span class="lv">Practice</span><b>D{n} practice bank →</b><p>{k} items, all formats, practice or timed exam mode.</p></a></div>
+{PLAIN[n].html()}
+<h2>Condensed revision notes</h2>
+<p class="note">Short notes for the last days before the exam. Read the plain lessons above first.</p>
 {cards_html(mod, f"d{n}")}'''))
     return ok
+
+def build_memory():
+    d = os.path.join(ROOT, "Memory-vs-Lookup"); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w").write(page("Remember or look up · AI-103", "../", memory_lookup.body()))
 
 def build_model_guide():
     d = os.path.join(ROOT, "Choose-Model"); os.makedirs(d, exist_ok=True)
@@ -282,5 +296,5 @@ def build_home():
 if __name__ == "__main__":
     ok = build(); build_domain2(); ok = build_mock1() and ok; ok = build_mock2() and ok
     for m in DOMS: ok = build_dom(*m) and ok
-    build_model_guide(); build_tco(); build_lab(); build_home()
+    build_model_guide(); build_memory(); build_tco(); build_lab(); build_home()
     sys.exit(0 if ok else 1)
