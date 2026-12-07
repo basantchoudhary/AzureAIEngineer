@@ -17,7 +17,7 @@ AUDIT = {
     14: (['Foundry'], 'Evaluators, safety evaluations and explanation tooling', 'yes', 15, 'Explanation tooling'),
     15: (['Foundry', 'Azure Monitor'], 'Auditing: trace logs, provenance and approvals', 'partial', 11, 'One joined-up auditing lesson; citations'),
     16: (['Foundry'], 'Govern agents: oversight, constraints and tool access', 'partial', 7, 'Autonomy modes and restricting allowed tools'),
-    17: (['Foundry'], 'Deploy and call large, small, code and multimodal models', 'partial', 1, 'Code models, multimodal calls, Chat Completions, small models'),
+    17: (['Foundry'], 'Deploy and call large, small, code and multimodal models', 'yes', 6, ''),
     18: (['Foundry', 'AI Search'], 'RAG in an application', 'partial', 2, 'Grounded prompt, citations, application code'),
     19: (['Foundry'], 'Workflows, tool flows and multistep reasoning', 'partial', 2, 'Chaining, branching, state, pipeline design'),
     20: (['Foundry', 'Content Safety'], 'Evaluate models and apps', 'yes', 9, ''),

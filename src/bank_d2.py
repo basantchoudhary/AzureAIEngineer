@@ -124,4 +124,6 @@ ITEMS += [
  S(3, "Set require_approval to \"never\" and add a Task Adherence guardrail at the tool call point.", False, "That a guardrail can stand in for a person. It detects risk; it doesn't ask a handler.",
    [["\"confirmed by a claims handler\"","No human confirms: not met."],["\"Task Adherence guardrail\"","Detection, not approval."]], "Human confirmation needs an approval flow, not a detector."),
 ]
+from bank_d2_lines import ITEMS as LINE_ITEMS
+ITEMS += LINE_ITEMS
 BANK = dict(id="d2", title="Domain 2 · Implement generative AI and agentic solutions", minutes=44, items=ITEMS)

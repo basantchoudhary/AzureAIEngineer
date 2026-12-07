@@ -130,7 +130,8 @@ def body():
                 n += 1
                 services, _, _, q, miss = AUDIT[n]
                 gap = f"<br>Missing: {miss}" if miss else ""
-                rows += f'<tr id="line-{n}"><td>{n}</td><td>{line}</td><td><b>{", ".join(services)}</b><br>{study}</td><td><b>{status(n)}</b><br>{q} questions{gap}</td></tr>'
+                link = '<br><a href="../D2-GenAI-Agents/index.html#line-17">Open the lesson</a>' if n == 17 else ""
+                rows += f'<tr id="line-{n}"><td>{n}</td><td>{line}{link}</td><td><b>{", ".join(services)}</b><br>{study}</td><td><b>{status(n)}</b><br>{q} questions{gap}</td></tr>'
             out += f'<h3>{skill}</h3><div class="tbl"><table><thead><tr><th>#</th><th>Exam guide line</th><th>Service and what to study</th><th>On this site</th></tr></thead><tbody>{rows}</tbody></table></div>'
         out += "</section>"
     return f'''<div class="eyebrow"><b>Checklist</b>Exam guide, line by line</div>

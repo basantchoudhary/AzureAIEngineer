@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from d12 import LESSONS as L12
 from d345 import LESSONS345
-import big_picture, exam_map, exam_lines, d1_plain, d2_plain, d3_plain, d4_plain, d5_plain, memory_lookup
+import big_picture, exam_map, exam_lines, d2_lines, d1_plain, d2_plain, d3_plain, d4_plain, d5_plain, memory_lookup
 import importlib
 def extra_html(names):
     out = []
@@ -167,6 +167,8 @@ def build_domain2():
 <p class="lede">The biggest domain, and the one closest to CCA-F. <em>Plain lessons first, then short revision notes.</em></p>
 <div class="frame"><b>How the exam asks:</b> about 80% of questions are Azure-specific (which service, setting, role, SDK call, or GA vs preview) and about 20% are concept-led. CCA-F gives you the why; these cards give you Azure's names, defaults, limits and traps.</div>
 <div class="tiles"><a class="tile" href="practice.html"><span class="lv">Practice</span><b>D2 practice bank →</b><p>{n} items, all formats, practice or timed exam mode.</p></a></div>
+<h2>Lessons by exam guide line</h2>
+{d2_lines.html()}
 {d2_plain.html()}
 <h2>Condensed revision notes</h2>
 <p class="note">Short notes for the last days before the exam. Read the plain lessons above first.</p>
