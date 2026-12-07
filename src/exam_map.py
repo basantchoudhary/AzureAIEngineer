@@ -151,6 +151,21 @@ def body():
 </section>
 
 <section class="plain">
+<h2>Which Microsoft agent SDKs to learn</h2>
+<p>Learn enough to read Python code and choose the right option. The study guide asks you to use Foundry SDKs and connectors, and expects Python experience.</p>
+<div class="tbl"><table><thead><tr><th>SDK or tool</th><th>How much to learn</th><th>What to know</th></tr></thead><tbody>
+<tr><td><b>Foundry SDK</b> (<code>azure-ai-projects</code>)</td><td>Learn well</td><td>Connect to a project, create and run an agent, add tools, handle conversations, run evaluations</td></tr>
+<tr><td><b>OpenAI SDK with the Responses API</b></td><td>Learn well</td><td>Call a deployed model, function calling, structured output</td></tr>
+<tr><td><b>Azure Identity</b> (<code>DefaultAzureCredential</code>)</td><td>Learn well</td><td>Sign in without keys</td></tr>
+<tr><td><b>Microsoft Agent Framework</b></td><td>Learn the basics</td><td>Agents, tools, and multi-agent patterns: sequential, concurrent, handoff and group chat</td></tr>
+<tr><td><b>Semantic Kernel and AutoGen</b></td><td>Skip</td><td>Agent Framework is their successor</td></tr>
+<tr><td><b>Microsoft 365 Agents SDK and Copilot Studio</b></td><td>Skip</td><td>The study guide does not mention them</td></tr>
+</tbody></table></div>
+<p class="note">The study guide does not name Agent Framework or say which SDKs to skip, so these levels are our judgement.</p>
+<p>Recognise the usual flow in code: sign in, connect to the project, create the agent, send a message and read the response.</p>
+</section>
+
+<section class="plain">
 <h2>Microsoft Foundry: concept checklist</h2>
 <p>Azure AI Foundry is now called Microsoft Foundry. The study guide describes skills, and the list below adds the Foundry feature names that fall under them.</p>
 {groups}
