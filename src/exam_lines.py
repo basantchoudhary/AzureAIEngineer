@@ -1,6 +1,8 @@
 """Every line of the official AI-103 study guide (skills measured as of 16 April 2026), with what to study for it.
 The first field of each row is Microsoft's wording; the second is our reading of what to learn."""
 
+from exam_audit import AUDIT
+
 SRC = "https://learn.microsoft.com/credentials/certifications/resources/study-guides/ai-103"
 
 AREAS = [
@@ -92,7 +94,33 @@ AREAS = [
 COUNT = sum(len(lines) for *_, skills in AREAS for _, lines in skills)
 
 
+ORDER = ["Foundry", "AI Search", "Content Understanding", "Speech", "Content Safety", "Language", "Translator", "Entra ID", "CI/CD tools"]
+
+
+def status(n):
+    _, _, taught, q, _ = AUDIT[n]
+    if taught == "yes":
+        return "Ready" if q else "No questions"
+    return "Thin" if taught == "partial" else "Missing"
+
+
+def count(st):
+    return sum(status(n) == st for n in AUDIT)
+
+
 def body():
+    summary = "".join(f"<tr><td><b>{st}</b></td><td>{mean}</td><td>{count(st)}</td></tr>" for st, mean in [
+        ("Ready", "Taught and has at least one practice question"), ("No questions", "Taught, but nothing to practise"),
+        ("Thin", "Only partly taught"), ("Missing", "Not taught")])
+    by_service = ""
+    for sv in ORDER:
+        mine = [n for n in AUDIT if AUDIT[n][0][0] == sv]
+        also = [n for n in AUDIT if sv in AUDIT[n][0][1:]]
+        if not mine:
+            continue
+        rows = "".join(f'<tr><td><a href="#line-{n}">{n}</a></td><td>{AUDIT[n][1]}</td><td>{status(n)}</td></tr>' for n in mine)
+        extra = f'<p class="note">Also used in lines {", ".join(map(str, also))}.</p>' if also else ""
+        by_service += f'<h3>{sv} ({len(mine)} topics)</h3><div class="tbl"><table><thead><tr><th>Line</th><th>Topic</th><th>Status</th></tr></thead><tbody>{rows}</tbody></table></div>{extra}'
     out, n = "", 0
     for code, area, weight, skills in AREAS:
         out += f'<section class="plain"><h2>{code}. {area} ({weight})</h2>'
@@ -100,11 +128,18 @@ def body():
             rows = ""
             for line, study in lines:
                 n += 1
-                rows += f"<tr><td>{n}</td><td>{line}</td><td>{study}</td></tr>"
-            out += f'<h3>{skill}</h3><div class="tbl"><table><thead><tr><th>#</th><th>Exam guide line</th><th>What to study</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                services, _, _, q, miss = AUDIT[n]
+                gap = f"<br>Missing: {miss}" if miss else ""
+                rows += f'<tr id="line-{n}"><td>{n}</td><td>{line}</td><td><b>{", ".join(services)}</b><br>{study}</td><td><b>{status(n)}</b><br>{q} questions{gap}</td></tr>'
+            out += f'<h3>{skill}</h3><div class="tbl"><table><thead><tr><th>#</th><th>Exam guide line</th><th>Service and what to study</th><th>On this site</th></tr></thead><tbody>{rows}</tbody></table></div>'
         out += "</section>"
     return f'''<div class="eyebrow"><b>Checklist</b>Exam guide, line by line</div>
 <h1>All {COUNT} lines of the <span>exam guide</span></h1>
-<p class="lede">Use this as the master checklist. <em>If you can explain every line and choose between the options in it, you have covered what Microsoft lists.</em></p>
-<p class="note">The line wording is from the <a href="{SRC}" target="_blank" rel="noopener">official AI-103 study guide</a> (skills measured as of 16 April 2026). "What to study" is our reading of each line. Microsoft says the lines illustrate how a skill is assessed and that related topics may also appear.</p>
+<p class="lede">Which service, which topic, and whether this site covers it yet. <em>Study by service below, or line by line further down.</em></p>
+<p class="note">The line wording is from the <a href="{SRC}" target="_blank" rel="noopener">official AI-103 study guide</a> (skills measured as of 16 April 2026). Service names, topics and "what to study" are our reading of each line. Microsoft says the lines illustrate how a skill is assessed and that related topics may also appear.</p>
+<section class="plain"><h2>How ready the site is</h2>
+<div class="tbl"><table><thead><tr><th>Status</th><th>Meaning</th><th>Lines</th></tr></thead><tbody>{summary}</tbody></table></div>
+<p class="note">Checked on 7 December 2026 against the lessons and practice questions. This is a judgement of the study material, not of what you know.</p></section>
+<section class="plain"><h2>By service, then topic</h2>
+<p>Each line is listed under its main service.</p>{by_service}</section>
 {out}'''
