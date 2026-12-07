@@ -1,0 +1,105 @@
+"""One page: which services each AI-103 skill area uses, and the Foundry concept checklist.
+Skill areas and weights are from the official study guide (skills measured as of 16 April 2026)."""
+
+SRC = "https://learn.microsoft.com/credentials/certifications/resources/study-guides/ai-103"
+
+# area, weight, how much is Foundry, main services, supporting services
+AREAS = [
+    ("Plan and manage", "25–30%", "Most of it",
+     "Microsoft Foundry (projects, models, deployments, Agent Service, evaluations, guardrails), Azure AI Search",
+     "Microsoft Entra ID (managed identity, roles), Azure Key Vault, private endpoints and virtual networks, Azure Monitor and Application Insights, Azure Storage, Azure Cosmos DB, GitHub Actions or Azure DevOps, Bicep"),
+    ("Generative AI and agents", "30–35%", "Almost all of it",
+     "Foundry Models (including Azure OpenAI), Foundry Agent Service, Foundry SDKs, Microsoft Agent Framework, Foundry IQ, Azure AI Search",
+     "Azure Content Understanding, Azure Functions, Logic Apps, Application Insights"),
+    ("Computer vision", "10–15%", "Partly: models and Content Understanding",
+     "Image and video generation models in Foundry, multimodal models, Azure Content Understanding",
+     "Azure AI Content Safety, Azure AI Vision, Azure AI Video Indexer, Azure Storage"),
+    ("Text analysis", "10–15%", "Partly: language models and Foundry Tools",
+     "Language models in Foundry, Azure Language, Azure Translator, Azure Speech",
+     "Azure AI Content Safety"),
+    ("Information extraction", "10–15%", "Less: Search and Content Understanding matter most",
+     "Azure AI Search, Azure Content Understanding, Azure Document Intelligence",
+     "Azure Storage (Blob), embedding models in Foundry, Azure Functions for custom skills"),
+]
+
+GROUPS = [
+    ("Foundry building blocks", [
+        "Foundry resource, projects, and how they relate",
+        "Connections to other services, such as Search, Storage and Application Insights",
+        "Foundry Tools (Speech, Language, Translator, Vision, Content Understanding)",
+        "Endpoints, SDKs, and connecting an application to a project",
+        "Basic and standard agent setup, including bringing your own storage and search"]),
+    ("Models", [
+        "Model catalog and benchmarks",
+        "Choosing a model: large, small, multimodal, code, embedding, image and video",
+        "Deployment types: Global, Data Zone, Regional, Provisioned (PTU), Batch, Developer",
+        "Model versions, upgrade policy and retirement",
+        "Model router",
+        "Model parameters such as temperature, top_p, max tokens and reasoning effort",
+        "Prompt engineering and structured JSON output",
+        "Fine-tuning compared with retrieval-augmented generation (RAG) and prompting"]),
+    ("Generative apps", [
+        "Responses API and Chat Completions",
+        "RAG, grounding and embeddings",
+        "Foundry IQ and knowledge bases",
+        "Multistep pipelines, reflection and self-critique",
+        "Combining several models, or a model with a rules engine"]),
+    ("Agents", [
+        "Foundry Agent Service and agent types (prompt agents, hosted agents)",
+        "Agent instructions, role and goals",
+        "Conversations, state and memory",
+        "Built-in tools: file search, code interpreter, web search, AI Search",
+        "Custom tools: function calling, OpenAPI, Model Context Protocol (MCP), agent-to-agent (A2A)",
+        "Tool authentication and tool-access control",
+        "Multi-agent orchestration and workflows",
+        "Human approval and autonomy levels",
+        "Publishing and versioning agents"]),
+    ("Evaluation and monitoring", [
+        "Quality evaluators: groundedness, relevance, coherence, fluency",
+        "Safety evaluators and red teaming",
+        "Agent evaluators: intent resolution, tool call accuracy, task adherence",
+        "Tracing with OpenTelemetry and Application Insights",
+        "Token use, latency, cost, drift and continuous evaluation",
+        "Error analysis for agents"]),
+    ("Responsible AI", [
+        "Guardrails and content filters, with severity levels",
+        "Prompt Shields for direct and indirect prompt injection",
+        "Groundedness detection, protected material and custom blocklists",
+        "Audit trails, provenance metadata and approval workflows"]),
+    ("Security and operations", [
+        "Managed identity and keyless authentication",
+        "Foundry role-based access roles",
+        "Private networking",
+        "Quotas, rate limits (TPM and RPM), scaling and handling error 429",
+        "Cost management",
+        "CI/CD pipelines and infrastructure as code"]),
+]
+
+
+def body():
+    areas = "".join(f"<tr><td><b>{a}</b><br>{w}</td><td>{m}</td><td>{s}</td><td>{f}</td></tr>" for a, w, f, m, s in AREAS)
+    groups, n = "", 1
+    for i, (title, items) in enumerate(GROUPS, 1):
+        lis = "".join(f"<li>{x}</li>" for x in items)
+        groups += f'<h3>{i}. {title}</h3><ol start="{n}">{lis}</ol>'
+        n += len(items)
+    return f'''<div class="eyebrow"><b>Start here</b>What to learn</div>
+<h1>The <span>services</span> and concepts to learn</h1>
+<p class="lede">Which services each skill area uses, and a checklist of Microsoft Foundry concepts. <em>Foundry is the largest part of the exam.</em></p>
+
+<section class="plain">
+<h2>Services by skill area</h2>
+<div class="tbl"><table><thead><tr><th>Skill area</th><th>Main services</th><th>Supporting services</th><th>How much is Foundry</th></tr></thead><tbody>{areas}</tbody></table></div>
+<p class="note">Skill areas and weights are from the <a href="{SRC}" target="_blank" rel="noopener">official AI-103 study guide</a> (skills measured as of 16 April 2026). The guide does not name a service for every skill, so some of this mapping is our reading of it.</p>
+<div class="box"><h4>How to spend your study time</h4><ul>
+<li>The first two areas add up to 55–65% of the exam, and Foundry is behind most of both. Spend about half your time on Foundry.</li>
+<li>Study these in depth, in this order: Microsoft Foundry, Azure AI Search, Content Understanding, Speech, Content Safety.</li>
+<li>For supporting services, learn how they connect to an AI solution, such as which identity and role lets Foundry call AI Search.</li>
+</ul></div>
+</section>
+
+<section class="plain">
+<h2>Microsoft Foundry: concept checklist</h2>
+<p>Azure AI Foundry is now called Microsoft Foundry. The study guide describes skills, and the list below adds the Foundry feature names that fall under them.</p>
+{groups}
+</section>'''
