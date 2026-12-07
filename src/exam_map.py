@@ -76,8 +76,55 @@ GROUPS = [
 ]
 
 
+# service, topics to learn, where it is examined
+TOPICS = [
+    ("1. Microsoft Foundry", [
+        "Resources, projects and connections",
+        "Model choice and deployment types",
+        "Agents, tools, memory and multi-agent orchestration",
+        "RAG and Foundry IQ",
+        "Evaluators, tracing and monitoring",
+        "Guardrails and responsible AI",
+        "Roles, managed identity, private networking, quotas and cost"], "All five areas"),
+    ("2. Azure AI Search", [
+        "Index design: fields and their attributes",
+        "Data sources, indexers and schedules",
+        "Skillsets: built-in and custom skills, including OCR",
+        "Chunking and integrated vectorization",
+        "Keyword, vector, hybrid and semantic search",
+        "Filters, scoring profiles and relevance",
+        "Knowledge store, knowledge bases and agentic retrieval",
+        "Security, scaling and index health"], "Plan and manage, agents, information extraction"),
+    ("3. Content Understanding", [
+        "Analyzers: prebuilt and custom",
+        "Field schemas: extract, classify and generate",
+        "Documents, images, audio and video",
+        "OCR and layout analysis",
+        "Structured and markdown output for RAG and agents",
+        "Single-task and pro mode pipelines",
+        "Confidence scores and grounding to the source",
+        "When to use Document Intelligence instead"], "Information extraction, computer vision"),
+    ("4. Speech", [
+        "Speech to text: real-time, fast and batch",
+        "Text to speech, voices and SSML",
+        "Custom speech models and phrase lists",
+        "Speech translation",
+        "Speech as a way to talk to an agent (Voice Live)",
+        "Reasoning over audio with multimodal models"], "Text analysis"),
+    ("5. Content Safety", [
+        "Harm categories and severity levels",
+        "Text and image moderation",
+        "Prompt Shields for direct and indirect attacks",
+        "Groundedness detection",
+        "Protected material detection",
+        "Custom categories and blocklists",
+        "How these appear as guardrails in Foundry"], "Plan and manage, computer vision, text analysis"),
+]
+
+
 def body():
     areas = "".join(f"<tr><td><b>{a}</b><br>{w}</td><td>{m}</td><td>{s}</td><td>{f}</td></tr>" for a, w, f, m, s in AREAS)
+    topics = "".join(f"<tr><td><b>{name}</b></td><td><ul>{''.join(f'<li>{t}</li>' for t in items)}</ul></td><td>{where}</td></tr>" for name, items, where in TOPICS)
     groups, n = "", 1
     for i, (title, items) in enumerate(GROUPS, 1):
         lis = "".join(f"<li>{x}</li>" for x in items)
@@ -96,6 +143,11 @@ def body():
 <li>Study these in depth, in this order: Microsoft Foundry, Azure AI Search, Content Understanding, Speech, Content Safety.</li>
 <li>For supporting services, learn how they connect to an AI solution, such as which identity and role lets Foundry call AI Search.</li>
 </ul></div>
+</section>
+
+<section class="plain">
+<h2>The five services to study in depth</h2>
+<div class="tbl"><table><thead><tr><th>Service</th><th>Topics to learn</th><th>Where it is examined</th></tr></thead><tbody>{topics}</tbody></table></div>
 </section>
 
 <section class="plain">
