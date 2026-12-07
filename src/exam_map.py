@@ -66,6 +66,12 @@ GROUPS = [
         "Prompt Shields for direct and indirect prompt injection",
         "Groundedness detection, protected material and custom blocklists",
         "Audit trails, provenance metadata and approval workflows"]),
+    ("Images, video and multimodal", [
+        "Image generation from text prompts and reference images",
+        "Image editing: inpainting, mask-based and prompt-driven edits",
+        "Video generation and editing, and generation controls",
+        "Captions, alt text and questions about images and video",
+        "Unsafe visual content, hidden instructions in image text, watermarks and brand rules"]),
     ("Security and operations", [
         "Managed identity and keyless authentication",
         "Foundry role-based access roles",
@@ -85,7 +91,10 @@ TOPICS = [
         "RAG and Foundry IQ",
         "Evaluators, tracing and monitoring",
         "Guardrails and responsible AI",
-        "Roles, managed identity, private networking, quotas and cost"], "All five areas"),
+        "Roles, managed identity, private networking, quotas and cost",
+        "Image and video generation: text and reference images, inpainting and mask edits, video editing, generation controls",
+        "Multimodal understanding: captions, alt text, questions about images and video, hidden instructions in image text",
+        "SDK code in Python: Foundry SDK, Responses API, Azure Identity, Agent Framework basics"], "All five areas"),
     ("2. Azure AI Search", [
         "Index design: fields and their attributes",
         "Data sources, indexers and schedules",
@@ -122,9 +131,19 @@ TOPICS = [
 ]
 
 
+# extra items that do not sit inside the five services
+EXTRAS = [
+    ("Azure Translator", "Text and document translation, custom translation, when to use a language model instead", "Medium"),
+    ("Azure Language", "Entities, sentiment, summaries, sensitive data (PII), and when to use a prompt instead", "Medium"),
+    ("Azure Document Intelligence", "Prebuilt, layout and custom models", "Medium to low"),
+    ("Supporting services", "Entra roles, Key Vault, private endpoints, Application Insights, CI/CD, mostly how they connect to Foundry", "Medium"),
+]
+
+
 def body():
     areas = "".join(f"<tr><td><b>{a}</b><br>{w}</td><td>{m}</td><td>{s}</td><td>{f}</td></tr>" for a, w, f, m, s in AREAS)
     topics = "".join(f"<tr><td><b>{name}</b></td><td><ul>{''.join(f'<li>{t}</li>' for t in items)}</ul></td><td>{where}</td></tr>" for name, items, where in TOPICS)
+    extras = "".join(f"<tr><td><b>{a}</b></td><td>{t}</td><td>{pr}</td></tr>" for a, t, pr in EXTRAS)
     groups, n = "", 1
     for i, (title, items) in enumerate(GROUPS, 1):
         lis = "".join(f"<li>{x}</li>" for x in items)
@@ -148,6 +167,18 @@ def body():
 <section class="plain">
 <h2>The five services to study in depth</h2>
 <div class="tbl"><table><thead><tr><th>Service</th><th>Topics to learn</th><th>Where it is examined</th></tr></thead><tbody>{topics}</tbody></table></div>
+</section>
+
+<section class="plain">
+<h2>Extra items outside the five services</h2>
+<p>The five services cover most of the exam, but not all of it. Learn these as well.</p>
+<div class="tbl"><table><thead><tr><th>Extra item</th><th>What to learn</th><th>Priority</th></tr></thead><tbody>{extras}</tbody></table></div>
+<p class="note">The priorities are our judgement. Microsoft gives weights only for the five skill areas.</p>
+<div class="box"><h4>Knowing the topics is not enough</h4><ul>
+<li>Most questions give a situation with two or three constraints and ask what you would choose.</li>
+<li>After each service, practise that area's question bank and note why the second-best option was wrong.</li>
+<li>At the end, take Mock Exam #1 and #2 under the 100-minute timer.</li>
+</ul></div>
 </section>
 
 <section class="plain">
