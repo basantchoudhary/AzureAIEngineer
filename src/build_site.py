@@ -4,7 +4,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from d12 import LESSONS as L12
 from d345 import LESSONS345
-import big_picture, exam_map, d1_plain, d2_plain, d3_plain, d4_plain, d5_plain, memory_lookup
+import big_picture, exam_map, exam_lines, d1_plain, d2_plain, d3_plain, d4_plain, d5_plain, memory_lookup
 import importlib
 def extra_html(names):
     out = []
@@ -27,7 +27,7 @@ def md(s):
     return re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
 
 def page(title, rel, body, extra_head="", scripts=""):
-    nav = [("Home", "index.html"), ("Study guide", "AI-103/index.html"), ("What to learn", "What-to-Learn/index.html"), ("Big picture", "Big-Picture/index.html"), ("Remember or look up", "Memory-vs-Lookup/index.html"), ("D1", "D1-Plan-Manage/index.html"), ("D2", "D2-GenAI-Agents/index.html"), ("D3", "D3-Vision/index.html"), ("D4", "D4-Text/index.html"), ("D5", "D5-Extraction/index.html"), ("Choose a model", "Choose-Model/index.html"), ("Agent TCO", "Agent-TCO/index.html"), ("Mock #1", "Mock-Exam-1/index.html"), ("Mock #2", "Mock-Exam-2/index.html")]
+    nav = [("Home", "index.html"), ("Study guide", "AI-103/index.html"), ("What to learn", "What-to-Learn/index.html"), ("Guide line by line", "Exam-Guide-Lines/index.html"), ("Big picture", "Big-Picture/index.html"), ("Remember or look up", "Memory-vs-Lookup/index.html"), ("D1", "D1-Plan-Manage/index.html"), ("D2", "D2-GenAI-Agents/index.html"), ("D3", "D3-Vision/index.html"), ("D4", "D4-Text/index.html"), ("D5", "D5-Extraction/index.html"), ("Choose a model", "Choose-Model/index.html"), ("Agent TCO", "Agent-TCO/index.html"), ("Mock #1", "Mock-Exam-1/index.html"), ("Mock #2", "Mock-Exam-2/index.html")]
     links = "".join(f'<li><a href="{rel}{h}">{t}</a></li>' for t, h in nav)
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -270,6 +270,10 @@ def build_exam_map():
     d = os.path.join(ROOT, "What-to-Learn"); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w").write(page("What to learn · AI-103", "../", exam_map.body()))
 
+def build_exam_lines():
+    d = os.path.join(ROOT, "Exam-Guide-Lines"); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w").write(page("Exam guide line by line · AI-103", "../", exam_lines.body()))
+
 def build_big_picture():
     d = os.path.join(ROOT, "Big-Picture"); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w").write(page("Big picture · AI-103", "../", big_picture.body(), extra_head="<style>" + big_picture.CSS + "</style>"))
@@ -299,6 +303,7 @@ def build_home():
 <h2>Start here</h2>
 <div class="tiles">
 {t("What-to-Learn/index.html", "Start here", "What to learn", "Services for each skill area, and a Microsoft Foundry concept checklist.")}
+{t("Exam-Guide-Lines/index.html", "Checklist", "Exam guide, line by line", f"All {exam_lines.COUNT} lines of the official study guide, with what to study for each.")}
 {t("AI-103/index.html", "Study guide", "AI-103 study guide", "Roadmap, exam weights, the services map by exam depth, all 19 lessons, 30 practice questions, glossary of renames.")}
 {t("Choose-Model/index.html", "Decision guide", "Choose the right model", "Mind map of eight model categories, a decision tree, criteria, scenario table and category comparison.")}
 {t("Agent-TCO/index.html", "Cost calculator", "What does an agent cost to run?", "Interactive TCO: users, turns and tokens in; an itemised daily bill, one-time costs and what moves the total out.")}
@@ -320,5 +325,5 @@ def build_home():
 if __name__ == "__main__":
     ok = build(); build_domain2(); ok = build_mock1() and ok; ok = build_mock2() and ok
     for m in DOMS: ok = build_dom(*m) and ok
-    build_model_guide(); build_memory(); build_big_picture(); build_exam_map(); build_tco(); build_lab(); build_home()
+    build_model_guide(); build_memory(); build_big_picture(); build_exam_map(); build_exam_lines(); build_tco(); build_lab(); build_home()
     sys.exit(0 if ok else 1)
